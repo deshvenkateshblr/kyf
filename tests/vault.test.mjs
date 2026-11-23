@@ -64,7 +64,8 @@ global.document = {
     appendChild: () => {},
     removeChild: () => {}
   },
-  addEventListener: () => {}
+  addEventListener: () => {},
+  dispatchEvent: () => true
 };
 global.URL = {
   createObjectURL: () => "blob://fake-url",
@@ -146,6 +147,7 @@ global.indexedDB = {
 
 // Load kyf-vault.js and portfolio-data.js code
 eval(fs.readFileSync(path.resolve("js/kyf-goals.js"), "utf8"));
+eval(fs.readFileSync(path.resolve("js/vivid-vault.js"), "utf8"));
 const vaultCode = fs.readFileSync(path.resolve("js/kyf-vault.js"), "utf8");
 eval(vaultCode);
 const pDataCode = fs.readFileSync(path.resolve("js/portfolio-data.js"), "utf8");
@@ -411,6 +413,31 @@ async function runTests() {
   assert(Array.isArray(vaultWithMembers.data.members) && vaultWithMembers.data.members.length === 3, "Vault payload contains all first-class members");
   assert(vaultWithMembers.data.portfolio[0].member === "Self", "Vault portfolio holding preserves member 'Self'");
   assert(vaultWithMembers.data.portfolio[1].member === "Spouse", "Vault portfolio holding preserves member 'Spouse'");
+
+  // Test 10: Ghost-resurrection test
+  console.log("\n[TEST GROUP 10] Ghost-Resurrection Prevention");
+  await global.KYF_VAULT.setSection("portfolio", [
+    { id: "h1", name: "Asset 1", assetClass: "Equities" },
+    { id: "h2", name: "Asset 2", assetClass: "Fixed Income" }
+  ]);
+  await global.KYF_VAULT.setSection("portfolio", []);
+  const ghostCheck = await global.KYF_VAULT.getSection("portfolio");
+  assert(Array.isArray(ghostCheck) && ghostCheck.length === 0, "Ghost-resurrection test: writing empty holdings returns [] and does not resurrect from localStorage");
+
+  // Test 11: setSection dirty-state test
+  console.log("\n[TEST GROUP 11] setSection Dirty-State Tracking");
+  global.KYF_VAULT.markClean();
+  await global.KYF_VAULT.setSection("cadence", []);
+  assert(global.KYF_VAULT.isDirty() === true, "setSection dirty-state test: setting section marks vault as dirty");
+
+  // Test 12: Multi-app isolation test
+  console.log("\n[TEST GROUP 12] Multi-App Storage Isolation");
+  global.KYF_VAULT.markClean();
+  const kyt = new global.VividVault({ appSlug: "kyt", fileExtension: ".kyt" });
+  kyt.markDirty();
+  assert(kyt.isDirty() === true, "KYT vault is dirty");
+  assert(mockLocalStorage.getItem("kyf_unsaved_since_save") !== "1", "Multi-app isolation test: kyt.markDirty() does not mutate kyf_unsaved_since_save");
+  assert(global.KYF_VAULT.isDirty() === false, "KYF_VAULT remains clean");
 
   console.log(`\n========================================`);
   console.log(`TEST SUMMARY: ${passed} passed, ${failed} failed`);

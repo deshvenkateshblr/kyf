@@ -31,6 +31,7 @@
     <File Path="js/portfolio-engine.js" />
     <File Path="js/portfolio-importer.js" />
     <File Path="js/real-estate-calculator.js" />
+    <File Path="js/vivid-vault.js" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="cadence.html" />

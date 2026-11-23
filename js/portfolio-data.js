@@ -5,181 +5,49 @@
  */
 
 window.KYF_PORTFOLIO_DATA = (() => {
-  const DB_NAME = "KYF_PORTFOLIO_DB";
-  const DB_VERSION = 3;
-  const STORE_HOLDINGS = "holdings";
-  const STORE_GOALS = "goals";
-  const STORE_MEMBERS = "members";
-  const STORE_META = "session_meta";
   const CADENCE_STORAGE_KEY = "kyf_cadence_v3";
 
   // ==========================================================================
-  // IndexedDB Storage Layer (Holdings + Goals + Meta)
+  // Storage Layer (Holdings + Goals + Members)
+  // Delegated directly to window.KYF_VAULT (Single IndexedDB + localStorage Owner)
   // ==========================================================================
-  function openDatabase() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-      request.onupgradeneeded = (event) => {
-        const db = event.target.result;
-        if (!db.objectStoreNames.contains(STORE_HOLDINGS)) {
-          db.createObjectStore(STORE_HOLDINGS, { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains(STORE_GOALS)) {
-          db.createObjectStore(STORE_GOALS, { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains(STORE_MEMBERS)) {
-          db.createObjectStore(STORE_MEMBERS, { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains(STORE_META)) {
-          db.createObjectStore(STORE_META, { keyPath: "key" });
-        }
-      };
-
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
   async function loadHoldingsFromDB() {
-    try {
-      const db = await openDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_HOLDINGS, "readonly");
-        const store = tx.objectStore(STORE_HOLDINGS);
-        const req = store.getAll();
-
-        req.onsuccess = () => {
-          resolve(req.result || []);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    } catch (err) {
-      console.warn("[KYF Portfolio] Error reading holdings from IndexedDB:", err);
-      return [];
-    }
+    return (window.KYF_VAULT ? await window.KYF_VAULT.getSection("portfolio") : []) || [];
   }
 
   async function saveHoldingsToDB(holdings) {
-    const db = await openDatabase();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_HOLDINGS, STORE_META], "readwrite");
-      const store = tx.objectStore(STORE_HOLDINGS);
-      const metaStore = tx.objectStore(STORE_META);
-
-      store.clear();
-      for (const item of holdings) {
-        store.put(item);
-      }
-
-      metaStore.put({
-        key: "last_updated",
-        value: new Date().toISOString()
-      });
-
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
+    if (window.KYF_VAULT) {
+      return await window.KYF_VAULT.setSection("portfolio", holdings, { markDirty: false });
+    }
   }
 
   async function loadGoalsFromDB() {
-    try {
-      const db = await openDatabase();
-      if (!db.objectStoreNames.contains(STORE_GOALS)) return [];
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_GOALS, "readonly");
-        const store = tx.objectStore(STORE_GOALS);
-        const req = store.getAll();
-
-        req.onsuccess = () => resolve(window.KYF_GOALS ? window.KYF_GOALS.mergeGoalLists(req.result || []) : (req.result || []));
-        req.onerror = () => reject(req.error);
-      });
-    } catch (err) {
-      console.warn("[KYF Portfolio] Error reading goals from IndexedDB:", err);
-      return [];
-    }
+    return (window.KYF_VAULT ? await window.KYF_VAULT.getSection("goals") : []) || [];
   }
 
   async function saveGoalsToDB(goals) {
-    const db = await openDatabase();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_GOALS, STORE_META], "readwrite");
-      const store = tx.objectStore(STORE_GOALS);
-      const metaStore = tx.objectStore(STORE_META);
-
-      store.clear();
-      for (const g of goals) {
-        store.put(g);
-      }
-
-      metaStore.put({
-        key: "goals_last_updated",
-        value: new Date().toISOString()
-      });
-
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
-  }
-
-  async function loadMembersFromDB() {
-    try {
-      const db = await openDatabase();
-      if (!db.objectStoreNames.contains(STORE_MEMBERS)) return [];
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_MEMBERS, "readonly");
-        const store = tx.objectStore(STORE_MEMBERS);
-        const req = store.getAll();
-
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    } catch (err) {
-      console.warn("[KYF Portfolio] Error reading members from IndexedDB:", err);
-      return [];
+    if (window.KYF_VAULT) {
+      return await window.KYF_VAULT.setSection("goals", goals, { markDirty: false });
     }
   }
 
+  async function loadMembersFromDB() {
+    return (window.KYF_VAULT ? await window.KYF_VAULT.getSection("members") : []) || [];
+  }
+
   async function saveMembersToDB(members) {
-    const db = await openDatabase();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([STORE_MEMBERS, STORE_META], "readwrite");
-      const store = tx.objectStore(STORE_MEMBERS);
-      const metaStore = tx.objectStore(STORE_META);
-
-      store.clear();
-      for (const m of members) {
-        store.put(m);
-      }
-
-      metaStore.put({
-        key: "members_last_updated",
-        value: new Date().toISOString()
-      });
-
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
+    if (window.KYF_VAULT) {
+      return await window.KYF_VAULT.setSection("members", members, { markDirty: false });
+    }
   }
 
   async function clearDatabase() {
-    const db = await openDatabase();
-    return new Promise((resolve, reject) => {
-      const stores = [STORE_HOLDINGS, STORE_META];
-      if (db.objectStoreNames.contains(STORE_GOALS)) {
-        stores.push(STORE_GOALS);
-      }
-      if (db.objectStoreNames.contains(STORE_MEMBERS)) {
-        stores.push(STORE_MEMBERS);
-      }
-      const tx = db.transaction(stores, "readwrite");
-      for (const s of stores) {
-        tx.objectStore(s).clear();
-      }
-
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
+    if (window.KYF_VAULT) {
+      await window.KYF_VAULT.setSection("portfolio", [], { markDirty: false });
+      await window.KYF_VAULT.setSection("goals", [], { markDirty: false });
+      await window.KYF_VAULT.setSection("members", [], { markDirty: false });
+    }
+    return true;
   }
 
   // ==========================================================================

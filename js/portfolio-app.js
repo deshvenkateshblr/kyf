@@ -3455,6 +3455,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           activeCurrency = curr;
           try {
             localStorage.setItem("kyf_portfolio_currency", curr);
+            if (window.KYF_VAULT) {
+              window.KYF_VAULT.mergeExtraData({ currency: curr });
+              window.KYF_VAULT.markDirty();
+            }
           } catch (_) {}
           currencyBtns.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
