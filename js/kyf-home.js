@@ -34,19 +34,22 @@
 
   renderTools();
 
-  // Your plan: three steps with progress. The main buttons always point at the next step.
+  // Your plan: three steps with progress. Returning visitors jump straight to their next step.
   if (window.KYF_JOURNEY) {
     window.KYF_JOURNEY.mount("#journeyStrip").then(function (model) {
-      // New visitors read the four steps below; the progress strip is for people who have started
+      // New visitors start with the 5 Doors; the progress strip is for people who have started
       var strip = document.getElementById("journeyStrip");
       if (strip && model && model.overall === 0) strip.textContent = "";
       if (!model || !model.next) return;
-      ["heroStart", "navStart", "stepsStart"].forEach(function (id) {
+      ["navStart", "stepsStart"].forEach(function (id) {
         var a = document.getElementById(id);
         if (a) a.href = model.next.href;
       });
       var hero = document.getElementById("heroStart");
-      if (hero && model.overall > 0) hero.textContent = "Continue \u2192";
+      if (hero && model.overall > 0) {
+        hero.href = model.next.href;
+        hero.textContent = "Continue \u2192";
+      }
     });
   }
 

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Know Your Finance (KYF) Action Cadence — Organize and track your financial milestones, life goals, and recurring housekeeping activities. 100% private, runs locally.">
+  <meta name="description" content="Know Your Finance (KYF) Money Discipline — Your calm financial checklist, task bucket, and goal steps. 100% private, runs locally.">
   <meta name="theme-color" content="#1f7a6c">
-  <title>Financial Cadence — Secret sauce of success | Know Your Finance (KYF)</title>
+  <title>Money Discipline (Cadence) | Know Your Finance (KYF)</title>
   <link rel="icon" href="css/kyf_logo.png">
   <link rel="stylesheet" href="css/kyf-unsaved.css?v=1.33.0">
   <link rel="stylesheet" href="css/kyf-drawer.css?v=1.33.0">
@@ -21,7 +21,7 @@
         <a href="goals.html">Goals</a>
         <a href="cadence.html" class="active">Cadence</a>
         <a href="portfolio.html">Portfolio</a>
-        <a href="index.html#framework">How it works</a>
+        <a href="index.html#doors">Start</a>
         <input class="is-hidden" type="file" id="kyfFileInput" accept=".kyf,.json">
         <button type="button" class="nav-btn secondary" id="navOpenFileBtn" title="Open saved .kyf data file">📂 Open</button>
         <button type="button" class="nav-btn primary" id="navSaveDataBtn" title="Save data as .kyf file">💾 Save Data</button>
@@ -29,90 +29,145 @@
     </div>
   </header>
 
-  <main>
-    <!-- YOUR MONEY PATH -->
-    <section class="path-hero" id="pathHero">
-      <div class="wrap">
-        <p class="eyebrow">Your money path</p>
-        <h1 id="pathHeadline">Let&rsquo;s build your money path.</h1>
-        <p class="lede" id="pathSub">Three short groups, one small step at a time. You confirm each one, and set the date for the next look.</p>
-
-        <div class="path-bar" role="progressbar" aria-label="Your money path" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pathBar">
-          <ol class="path-track" id="pathTrack"></ol>
-        </div>
-        <p class="path-foot" id="pathFoot"></p>
+  <main class="wrap cad-main">
+    <!-- CALM HEADER -->
+    <section class="cad-head">
+      <div>
+        <p class="eyebrow">Money Discipline</p>
+        <h1>Your financial checklist.</h1>
       </div>
+      <div class="cad-summary" id="cadSummary" aria-live="polite"></div>
     </section>
 
-    <!-- UP NEXT -->
-    <section class="up-next-wrap" id="upNextWrap">
-      <div class="wrap">
-        <div class="up-next" id="upNext" hidden></div>
-      </div>
-    </section>
-
-    <!-- COMING UP -->
-    <section class="up-next-wrap" id="scheduleWrap" hidden>
-      <div class="wrap">
-        <div class="section-title-wrap"><h2>🗓️ Coming up</h2></div>
-        <div class="schedule" id="schedule"></div>
-      </div>
-    </section>
-
-    <!-- STAGES -->
-    <section class="stages-wrap" id="stagesWrap">
-      <div class="wrap">
-        <p class="goal-filter-note" id="goalFilterNote" hidden></p>
-        <div class="stages" id="stages"></div>
-      </div>
-    </section>
-
-    <!-- GOAL BY GOAL -->
-    <section class="stages-wrap" id="goalsSection">
-      <div class="wrap">
-        <div class="section-title-wrap">
-          <h2>🎯 Goal steps</h2>
-          <a class="section-link" href="goals.html">Open goals &rarr;</a>
-        </div>
-        <div class="goal-groups" id="goalsGrid"></div>
-      </div>
-    </section>
-
-    <!-- YOUR OWN -->
-    <section class="stages-wrap" id="ownSection" hidden>
-      <div class="wrap">
-        <div class="section-title-wrap"><h2>📝 Your own tasks</h2></div>
-        <ul class="task-list" id="ownList"></ul>
-      </div>
-    </section>
-
-    <div class="wrap path-tools">
-      <button type="button" class="btn-action primary" id="openAddModalBtn">＋ Add your own task</button>
-      <button type="button" class="btn-action" id="resetCadenceBtn" title="Start the path again from scratch">Start over</button>
+    <!-- 3-TAB WORKSPACE SWITCHER (ONE VIEW AT A TIME) -->
+    <div class="cad-tabs" role="tablist" aria-label="Cadence views">
+      <button type="button" class="cad-tab active" data-tab="checklist" role="tab" aria-selected="true">
+        My Checklist <span class="tab-count" id="tabCountChecklist">0</span>
+      </button>
+      <button type="button" class="cad-tab" data-tab="bucket" role="tab" aria-selected="false">
+        Task Bucket
+      </button>
+      <button type="button" class="cad-tab" data-tab="goals" role="tab" aria-selected="false" id="tabBtnGoals" hidden>
+        Goal Steps <span class="tab-count" id="tabCountGoals">0</span>
+      </button>
     </div>
+
+    <!-- VIEW 1: MY CHECKLIST -->
+    <section id="viewChecklist" class="cad-view">
+      <form id="quickAddForm" class="quick-add" autocomplete="off">
+        <div class="qa-row">
+          <input type="text" id="qaTitle" class="qa-input" placeholder="Add a money task… (e.g. Check health insurance renewal)" required>
+          <button type="button" class="btn-ghost" id="qaToggleOpts" aria-expanded="false">Options</button>
+          <button type="submit" class="btn-primary">＋ Add</button>
+        </div>
+        <div class="qa-opts" id="qaOpts" hidden>
+          <label class="qa-field">
+            <span>Due date</span>
+            <input type="date" id="qaDueDate">
+          </label>
+          <label class="qa-field">
+            <span>Repeat</span>
+            <select id="qaRepeat">
+              <option value="none">One-time</option>
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="halfyearly">Every 6 months</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </label>
+          <label class="qa-field">
+            <span>Link KYF tool</span>
+            <select id="qaTool">
+              <option value="">None</option>
+              <option value="portfolio.html">Portfolio</option>
+              <option value="goals.html">Goals</option>
+              <option value="market-performance.html">Market Benchmarks</option>
+              <option value="loans.html">Loans &amp; EMI</option>
+              <option value="real-estate-calculator.html">Real Estate Calc</option>
+              <option value="learn.html">Learn</option>
+            </select>
+          </label>
+        </div>
+      </form>
+
+      <div id="checklistHost"></div>
+    </section>
+
+    <!-- VIEW 2: TASK BUCKET -->
+    <section id="viewBucket" class="cad-view" hidden>
+      <div class="view-bar">
+        <p class="view-hint">Pick only the routines that fit your life. One click adds them to your checklist.</p>
+        <div class="cat-pills" id="bucketCats"></div>
+      </div>
+      <div class="bucket-grid" id="bucketGrid"></div>
+    </section>
+
+    <!-- VIEW 3: GOAL STEPS (ONE GOAL AT A TIME) -->
+    <section id="viewGoals" class="cad-view" hidden>
+      <div class="view-bar">
+        <label class="goal-picker">
+          <span>Goal</span>
+          <select id="goalSelect"></select>
+        </label>
+        <a class="text-link" href="goals.html">Manage goals &rarr;</a>
+      </div>
+      <div id="goalStepsHost"></div>
+    </section>
   </main>
 
-  <!-- ADD YOUR OWN TASK -->
-  <div class="drawer-overlay" id="addModalOverlay" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <!-- EDIT TASK DRAWER -->
+  <div class="drawer-overlay" id="editDrawerOverlay" role="dialog" aria-modal="true" aria-labelledby="editDrawerTitle">
     <div class="drawer-panel">
       <div class="drawer-head">
-        <h3 id="addModalTitle">Add your own task</h3>
-        <button class="modal-close" id="closeAddModalBtn" aria-label="Close panel">&times;</button>
+        <h3 id="editDrawerTitle">Edit task</h3>
+        <button type="button" class="modal-close" id="closeEditDrawerBtn" aria-label="Close panel">&times;</button>
       </div>
-      <form id="addActivityForm" class="drawer-form">
+      <form id="editTaskForm" class="drawer-form">
+        <input type="hidden" id="editTaskId">
         <div class="drawer-body">
           <div class="form-group">
-            <label for="actTitle">What do you want to do?</label>
-            <input type="text" id="actTitle" class="form-control" placeholder="e.g. Move the old PF to my new employer" required>
+            <label for="editTitle">Task</label>
+            <input type="text" id="editTitle" class="form-control" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editDueDate">Due date</label>
+              <input type="date" id="editDueDate" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="editRepeat">Repeat</label>
+              <select id="editRepeat" class="form-control">
+                <option value="none">One-time</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="halfyearly">Every 6 months</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label for="actDueDate">By when? (optional)</label>
-            <input type="date" id="actDueDate" class="form-control">
+            <label for="editTool">Linked KYF tool</label>
+            <select id="editTool" class="form-control">
+              <option value="">None</option>
+              <option value="portfolio.html">Portfolio</option>
+              <option value="goals.html">Goals</option>
+              <option value="market-performance.html">Market Benchmarks</option>
+              <option value="loans.html">Loans &amp; EMI</option>
+              <option value="real-estate-calculator.html">Real Estate Calc</option>
+              <option value="learn.html">Learn</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editNote">Notes (optional)</label>
+            <textarea id="editNote" class="form-control" rows="3" placeholder="Policy number, account name, or reminder…"></textarea>
           </div>
         </div>
         <div class="drawer-actions">
-          <button type="button" class="btn-action" id="cancelAddBtn">Cancel</button>
-          <button type="submit" class="btn-action primary">Add task</button>
+          <button type="button" class="btn-danger" id="deleteEditTaskBtn">Delete</button>
+          <div class="drawer-actions-right">
+            <button type="button" class="btn-ghost" id="cancelEditBtn">Cancel</button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
         </div>
       </form>
     </div>
@@ -121,32 +176,29 @@
   <!-- FOOTER -->
   <footer>
     <div class="wrap foot">
-      <span>KYF — Know Your Finance. Action Cadence. Runs 100% locally in your browser storage.</span>
+      <span>KYF — Know Your Finance. Money Discipline. Runs 100% locally in your browser.</span>
       <div class="links">
         <a href="index.html">Home</a>
         <a href="goals.html">Goals</a>
         <a href="cadence.html">Cadence</a>
         <a href="portfolio.html">Portfolio</a>
-        <a href="index.html#framework">How it works</a>
         <a href="index.html#trust">Privacy</a>
       </div>
       <span>100% Educational Simulator &middot; Not Financial Advice.</span>
     </div>
   </footer>
 
-
-  <!-- VAULT ENGINE -->
+  <!-- CORE & VAULT -->
   <script src="data/kyf-path.js?v=1.33.0"></script>
   <script src="js/kyf-path.js?v=1.33.0"></script>
   <script src="js/kyf-goals.js?v=1.33.0"></script>
   <script src="js/vivid-vault.js?v=1.33.0"></script>
   <script src="js/kyf-vault.js?v=1.33.0"></script>
 
-  <!-- SCRIPT -->
+  <!-- APP & SHELL -->
   <script src="js/cadence-app.js?v=1.33.0"></script>
   <script src="js/kyf-footer.js?v=1.33.0"></script>
   <script src="js/kyf-features.js?v=1.33.0"></script>
   <script src="js/kyf-nav.js?v=1.33.0"></script>
 </body>
 </html>
-

@@ -20,11 +20,10 @@
         <a href="goals.html">Goals</a>
         <a href="cadence.html">Cadence</a>
         <a href="portfolio.html">Portfolio</a>
-        <a href="#also">More tools</a>
         <div class="nav-dropdown">
-          <a href="#framework" class="nav-dropdown-toggle">Framework <span class="caret" aria-hidden="true">▼</span></a>
+          <a href="#doors" class="nav-dropdown-toggle">Framework <span class="caret" aria-hidden="true">▼</span></a>
           <div class="nav-dropdown-menu">
-            <a href="#framework">How it works</a>
+            <a href="#doors">Where to start</a>
             <a href="#trust">Your data &amp; limits</a>
           </div>
         </div>
@@ -41,8 +40,8 @@
           <h1>You spent years earning money. <em>Now make your money work for you.</em></h1>
           <p class="lede">KYF brings your scattered accounts, investments and loans into one place, gives every rupee a goal to work toward, and keeps it all in one private file on your own device.</p>
           <div class="cta-row">
-            <a class="btn" id="heroStart" href="portfolio.html" aria-label="Get started">Get started &rarr;</a>
-            <a class="btn secondary" href="#framework">See how it works</a>
+            <a class="btn" id="heroStart" href="#doors" aria-label="Choose where to start">Choose where to start &darr;</a>
+            <a class="btn secondary" href="#trust">How your data stays private</a>
           </div>
           <p class="micro"><span>No sign-up</span><span>Your data never leaves your device</span><span>Free</span></p>
         </div>
@@ -131,21 +130,97 @@
     <div class="wrap"><p class="overdue-note" id="overdueNote" hidden></p></div>
 
 
-    <!-- ==================== HOW IT WORKS ==================== -->
-    <section id="framework" class="tools">
+    <!-- ==================== 5 DOORS: START WHERE YOU ARE ==================== -->
+    <section id="doors" class="doors-section">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">How it works</p>
-          <h2>Four steps to make your money work for you.</h2>
+          <p class="eyebrow">Start where you are</p>
+          <h2>What&rsquo;s on your mind about money today?</h2>
+          <p>Pick the one thing that feels most relevant right now. Every door starts simple and naturally connects to the rest of your plan as you go.</p>
         </div>
-        <div id="journeyStrip" class="reveal"></div>
-        <ol class="value-steps">
-          <li class="reveal"><span class="vs-num">1</span><div><h3>Bring it all together</h3><p>Add stocks, funds, FDs, gold, property, EPF and PPF, and your loans, from every bank and broker, for the whole family.</p><p class="vs-get"><b>You get:</b> one honest net worth, instead of five apps and a spreadsheet.</p></div></li>
-          <li class="reveal"><span class="vs-num">2</span><div><h3>Name your goals</h3><p>Home, college, retirement, insurance, or your own.</p><p class="vs-get"><b>You get:</b> each goal priced in future rupees, with the monthly amount it needs.</p></div></li>
-          <li class="reveal"><span class="vs-num">3</span><div><h3>Give money a job</h3><p>Match what you own to each goal.</p><p class="vs-get"><b>You get:</b> to see which goals are funded, and which money is sitting idle.</p></div></li>
-          <li class="reveal"><span class="vs-num">4</span><div><h3>Stay on track</h3><p>A checklist and dates for every goal, plus the yearly chores that protect your family.</p><p class="vs-get"><b>You get:</b> a habit that turns plans into progress, with a nudge when something is due.</p></div></li>
-        </ol>
-        <div class="vs-cta reveal"><a class="btn" id="stepsStart" href="portfolio.html">Start with step 1 &rarr;</a></div>
+
+        <div class="doors-grid">
+          <!-- Door 1: Goals -->
+          <a class="door-card door-green reveal" href="goals.html">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+              </span>
+              <span class="door-tag">Goals &amp; Planning</span>
+            </div>
+            <h3>I&rsquo;m planning for something ahead</h3>
+            <p class="door-desc">Name a milestone—a home, college, retirement, or an emergency buffer—and see what it will actually cost in future rupees after inflation, plus the monthly amount needed.</p>
+            <span class="door-foot"><span>Then check how much you already have toward it</span><span class="door-arrow" aria-hidden="true">&rarr;</span></span>
+          </a>
+
+          <!-- Door 2: Portfolio -->
+          <a class="door-card door-teal reveal" href="portfolio.html">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+              </span>
+              <span class="door-tag">Family Portfolio</span>
+            </div>
+            <h3>I want to see where my money actually is</h3>
+            <p class="door-desc">Import a broker file or add one FD, mutual fund, stock, gold, or property. See your family&rsquo;s true net worth and asset mix in one calm view—updated with daily prices.</p>
+            <span class="door-foot"><span>Then give every idle rupee a goal</span><span class="door-arrow" aria-hidden="true">&rarr;</span></span>
+          </a>
+
+          <!-- Door 3: Markets -->
+          <a class="door-card door-amber reveal" href="market-performance.html">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8"/><path d="M16 7h4v4"/></svg>
+              </span>
+              <span class="door-tag">Economy &amp; Markets</span>
+            </div>
+            <h3>I want to see how markets are doing</h3>
+            <p class="door-desc">Check Nifty 50, mutual funds, gold, FD rates, inflation, and city real estate prices (NHB RESIDEX) across 1M to 1Y—without news noise or stock tips.</p>
+            <span class="door-foot"><span>Benchmark your own portfolio calmly</span><span class="door-arrow" aria-hidden="true">&rarr;</span></span>
+          </a>
+
+          <!-- Door 4: Big Decision (Dual Inline Links) -->
+          <div class="door-card door-rose reveal">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 8l-2 7h4l-2-7zM17 8l-2 7h4l-2-7z"/></svg>
+              </span>
+              <span class="door-tag">Big Decisions</span>
+            </div>
+            <h3>I&rsquo;m facing a big money decision</h3>
+            <p class="door-desc">Run honest numbers before you sign. Compare paying cash vs. taking a loan, see how extra EMIs cut interest, or check a flat&rsquo;s real carpet-area cost.</p>
+            <div class="door-actions">
+              <a class="door-pill" href="loans.html">Cash vs. Loan &amp; EMI &rarr;</a>
+              <a class="door-pill" href="real-estate-calculator.html">Real Estate Reality Check &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Door 5: Learn -->
+          <a class="door-card door-slate reveal" href="learn.html">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="door-tag">Plain-English Guide</span>
+            </div>
+            <h3>I just want to understand how money works</h3>
+            <p class="door-desc">Not ready to enter personal numbers yet? Explore essential finance concepts—compounding, inflation, XIRR, carpet area, debt—in plain language at your own pace.</p>
+            <span class="door-foot"><span>Zero jargon, zero sales pitch</span><span class="door-arrow" aria-hidden="true">&rarr;</span></span>
+          </a>
+
+          <!-- Door 6: Cadence -->
+          <a class="door-card door-indigo reveal" href="cadence.html">
+            <div class="door-top">
+              <span class="door-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+              </span>
+              <span class="door-tag">Money Discipline</span>
+            </div>
+            <h3>I want a checklist to stay disciplined</h3>
+            <p class="door-desc">Manage your own money to-do list—pick proven routines from the task bucket or add your own tasks, link them directly to KYF tools, and never miss a renewal or review.</p>
+            <span class="door-foot"><span>Build your personal money checklist</span><span class="door-arrow" aria-hidden="true">&rarr;</span></span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -175,29 +250,12 @@
         </div>
       </div>
     </section>
-
-    <!-- ==================== MORE TOOLS ==================== -->
-    <section id="also" class="also">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Also in KYF</p>
-          <h2>Handy tools when you need them.</h2>
-        </div>
-        <div id="alsoTools" class="also-grid reveal"></div>
-        <noscript>
-          <ul class="tool-fallback">
-            <li><a href="goals.html">Goals</a></li><li><a href="cadence.html">Cadence</a></li><li><a href="portfolio.html">Portfolio</a></li>
-            <li><a href="learn.html">Learn</a></li><li><a href="market-performance.html">Market Benchmarks</a></li><li><a href="real-estate-calculator.html">Real Estate Calculator</a></li><li><a href="loans.html">Loan &amp; EMI tools</a></li>
-          </ul>
-        </noscript>
-      </div>
-    </section>
   </main>
 
   <footer>
     <div class="wrap foot">
       <span>KYF — Know Your Finance. Build Money Power at Your Own Pace. Runs entirely in your browser.</span>
-      <span class="links"><a href="goals.html">Goals</a><a href="cadence.html">Cadence</a><a href="portfolio.html">Portfolio</a><a href="#framework">How it works</a><a href="#trust">Privacy</a></span>
+      <span class="links"><a href="goals.html">Goals</a><a href="cadence.html">Cadence</a><a href="portfolio.html">Portfolio</a><a href="#doors">Where to start</a><a href="#trust">Privacy</a></span>
       <span>100% Educational Simulator &middot; Not Financial Advice.</span>
     </div>
   </footer>
