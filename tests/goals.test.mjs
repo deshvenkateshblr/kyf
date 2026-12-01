@@ -139,6 +139,23 @@ const migrated = K.migrateCadence([
 ]);
 ok(migrated.length === 3 && !migrated.some((a) => a.id === "goal-home"), "untouched generic milestone cards removed; done, housekeeping and user-made cards kept");
 
+
+console.log("Stages: Define, Allocate, Track");
+{
+  const mk = (o, saved) => ({ g: Object.assign({ id: "x", name: "X", baseTargetINR: 100000, targetYear: new Date().getFullYear() + 5, inflationCategory: "CPI", status: "ACTIVE" }, o), saved });
+  const stage = (o, saved) => { const { g } = mk(o); return K.stageOf(g, K.computeGoal(g, saved || 0)); };
+  assert.equal(stage({ baseTargetINR: 0 }), "define");
+  assert.equal(stage({}, 0), "allocate");
+  assert.equal(stage({}, 5000), "track");
+  assert.equal(stage({ manualSavedINR: 1000 }, 0), "track");
+  assert.equal(stage({ status: "ACHIEVED" }, 5000), "done");
+  assert.equal(stage({ status: "ACHIEVED", baseTargetINR: 0 }), "done");
+  assert.equal(K.stageOf({ kind: "COVER", baseTargetINR: 0 }, { hasAmount: false }), "define");
+  assert.equal(K.stageOf({ kind: "COVER", status: "ACTIVE" }, { hasAmount: true, saved: 0 }), "track");
+  assert.deepEqual(K.STAGES.map((x) => x.id), ["define", "allocate", "track", "done"]);
+  console.log("  stages ok");
+}
+
 console.log("Funding cache");
 const store = {};
 ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };

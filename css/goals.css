@@ -629,3 +629,14 @@ footer {
 .gs-list li.is-done { color: var(--green); }
 .gs-list a { margin-left: 6px; font-weight: 600; }
 .list-toolbar { gap: 12px; flex-wrap: wrap; }
+
+/* Goals grouped by stage: Define -> Allocate -> Track */
+.stage-group + .stage-group { margin-top: 26px; }
+.stage-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 10px; }
+.stage-head h3 { margin: 0; font-size: 19px; }
+.stage-n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff; font: 700 12px/1 var(--mono); }
+.stage-count { font: 11px var(--mono); color: var(--ink-soft); background: var(--line); border-radius: 999px; padding: 2px 8px; }
+.stage-hint { color: var(--muted); font-size: 13.5px; }
+.stage-link { margin-left: auto; font: 700 12.5px var(--sans); color: var(--teal-deep); text-decoration: none; }
+.stage-link:hover { text-decoration: underline; }
+.stage-group .goal-row + .goal-row { margin-top: 10px; }

@@ -594,6 +594,29 @@
     return data ? Object.keys(data) : [];
   }
 
+  /**
+   * Where a goal is in Define -> Allocate -> Track.
+   *   define    no cost yet (nothing to plan with)
+   *   allocate  priced, but no money is set aside for it yet
+   *   track     priced and funded (even partly): now it is about watching progress
+   *   done      marked achieved
+   * Cover goals (protection) have nothing to allocate, so they skip straight to track once sized.
+   */
+  function stageOf(goal, computed) {
+    if (goal && goal.status === "ACHIEVED") return "done";
+    const c = computed || {};
+    if (!c.hasAmount) return "define";
+    if (goal && goal.kind === "COVER") return "track";
+    return (Number(c.saved) || 0) > 0 ? "track" : "allocate";
+  }
+
+  const STAGES = [
+    { id: "define", n: 1, title: "Define", hint: "Put a cost and a year on it" },
+    { id: "allocate", n: 2, title: "Allocate", hint: "Give it money from what you own" },
+    { id: "track", n: 3, title: "Track", hint: "Money is set aside. Watch the progress" },
+    { id: "done", n: 4, title: "Achieved", hint: "Done and dusted" }
+  ];
+
   /** Checklist items (Cadence activities) for a goal. Stable ids so it never duplicates. */
   function checklistFor(goal) {
     const tpl = templateById(goal.templateId);
@@ -651,6 +674,6 @@
     CATEGORIES, PRIORITIES, TEMPLATES, LEGACY_PLANNER_KEY, LEGACY_MILESTONE_IDS,
     normalizeGoal, mergeGoalLists, inferCategory,
     macroRates, inflationFor, horizonDefaults, computeGoal, computeCover, protectionSummary, affordability,
-    IDEA_GROUPS, templateById, goalFromIdea, searchIdeas, retirementPlan, termCoverPlan, residexEstimate, residexCities, checklistFor, withChecklist, withoutGoalTasks, taskProgress, migrateCadence
+    IDEA_GROUPS, templateById, goalFromIdea, searchIdeas, retirementPlan, termCoverPlan, residexEstimate, residexCities, checklistFor, stageOf, STAGES, withChecklist, withoutGoalTasks, taskProgress, migrateCadence
   };
 })(typeof window !== "undefined" ? window : globalThis);

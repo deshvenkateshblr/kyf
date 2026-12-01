@@ -181,7 +181,7 @@ await page.waitForFunction(() => document.querySelectorAll("#goalList .goal-row"
 const term = page.locator("#goalList .goal-row", { hasText: "Term life cover" });
 check((await term.locator(".row-status").textContent()).includes("Cover gap"), "row shows the cover gap");
 check((await term.locator(".row-sub").textContent()).includes("Protection"), "row is labelled Protection");
-check((await page.locator("#goalList .goal-row").first().getAttribute("data-id")) === (await term.getAttribute("data-id")), "protection goals are listed first");
+check((await page.locator("#goalList .stage-group:has(.goal-row[data-id=\"" + (await term.getAttribute("data-id")) + "\"]) .goal-row").first().getAttribute("data-id")) === (await term.getAttribute("data-id")), "protection goals are listed first within their stage");
 check(/0 of 1 protection goal/.test(await page.textContent("#protectionNote")) && /18\.0 K a year/.test(await page.textContent("#protectionNote")), "summary notes protection status and premiums");
 await openRow(term);
 check(/Cover needed/.test(await term.textContent()) && /Gap to close/.test(await term.textContent()), "detail shows cover needed, in place, gap");

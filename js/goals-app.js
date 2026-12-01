@@ -380,7 +380,16 @@
       .filter((x) => (statusFilter === "all") || (statusFilter === "achieved" ? x.g.status === "ACHIEVED" : x.g.status !== "ACHIEVED"))
       .sort((a, b) => ((a.g.kind === "COVER" ? 0 : 1) - (b.g.kind === "COVER" ? 0 : 1)) || (rank[a.g.priority] - rank[b.g.priority]) || ((a.g.targetYear || 9999) - (b.g.targetYear || 9999)));
 
-    $("goalList").innerHTML = shown.map((x) => rowHtml(x.g, x.c)).join("");
+    // Group by stage: Define -> Allocate -> Track (and Achieved). Empty stages are not shown.
+    const groups = G.STAGES.map((st) => ({ st, items: shown.filter((x) => G.stageOf(x.g, x.c) === st.id) })).filter((x) => x.items.length);
+    $("goalList").innerHTML = groups.map(({ st, items }) => {
+      const link = st.id === "allocate"
+        ? `<a class="stage-link" href="${hasHoldings() ? "portfolio.html?assign=1" : "portfolio.html"}">${hasHoldings() ? "Give them money" : "Add what you own"} &rarr;</a>` : "";
+      return `<section class="stage-group stage-${st.id}" data-stage="${st.id}">
+        <header class="stage-head"><span class="stage-n" aria-hidden="true">${st.id === "done" ? "✓" : st.n}</span><h3>${st.title}</h3><span class="stage-count">${items.length}</span><span class="stage-hint">${st.hint}</span>${link}</header>
+        ${items.map((x) => rowHtml(x.g, x.c)).join("")}
+      </section>`;
+    }).join("");
     $("noMatchState").hidden = shown.length > 0;
   }
 
