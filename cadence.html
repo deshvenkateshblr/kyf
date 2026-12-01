@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#1f7a6c">
   <title>Money Discipline (Cadence) | Know Your Finance (KYF)</title>
   <link rel="icon" href="css/kyf_logo.png">
-  <link rel="stylesheet" href="css/kyf-unsaved.css?v=1.34.1">
-  <link rel="stylesheet" href="css/kyf-drawer.css?v=1.34.1">
-  <link rel="stylesheet" href="css/cadence.css?v=1.34.1">
+  <link rel="stylesheet" href="css/kyf-unsaved.css?v=1.35.0">
+  <link rel="stylesheet" href="css/kyf-drawer.css?v=1.35.0">
+  <link rel="stylesheet" href="css/cadence.css?v=1.35.0">
 </head>
 <body>
 
@@ -45,10 +45,7 @@
         My Checklist <span class="tab-count" id="tabCountChecklist">0</span>
       </button>
       <button type="button" class="cad-tab" data-tab="bucket" role="tab" aria-selected="false">
-        Task Bucket
-      </button>
-      <button type="button" class="cad-tab" data-tab="goals" role="tab" aria-selected="false" id="tabBtnGoals" hidden>
-        Goal Steps <span class="tab-count" id="tabCountGoals">0</span>
+        Ideas
       </button>
     </div>
 
@@ -94,26 +91,15 @@
       <div id="checklistHost"></div>
     </section>
 
-    <!-- VIEW 2: TASK BUCKET -->
+    <!-- VIEW 2: IDEAS -->
     <section id="viewBucket" class="cad-view" hidden>
       <div class="view-bar">
-        <p class="view-hint">Pick only the routines that fit your life. One click adds them to your checklist.</p>
+        <p class="view-hint">Pick only what fits your life. One click adds it to your checklist.</p>
         <div class="cat-pills" id="bucketCats"></div>
       </div>
       <div class="bucket-grid" id="bucketGrid"></div>
     </section>
 
-    <!-- VIEW 3: GOAL STEPS (ONE GOAL AT A TIME) -->
-    <section id="viewGoals" class="cad-view" hidden>
-      <div class="view-bar">
-        <label class="goal-picker">
-          <span>Goal</span>
-          <select id="goalSelect"></select>
-        </label>
-        <a class="text-link" href="goals.html">Manage goals &rarr;</a>
-      </div>
-      <div id="goalStepsHost"></div>
-    </section>
   </main>
 
   <!-- EDIT TASK DRAWER -->
@@ -190,16 +176,16 @@
   </footer>
 
   <!-- CORE & VAULT -->
-  <script src="data/kyf-path.js?v=1.34.1"></script>
-  <script src="js/kyf-path.js?v=1.34.1"></script>
-  <script src="js/kyf-goals.js?v=1.34.1"></script>
-  <script src="js/vivid-vault.js?v=1.34.1"></script>
-  <script src="js/kyf-vault.js?v=1.34.1"></script>
+  <script src="data/kyf-path.js?v=1.35.0"></script>
+  <script src="js/kyf-path.js?v=1.35.0"></script>
+  <script src="js/kyf-goals.js?v=1.35.0"></script>
+  <script src="js/vivid-vault.js?v=1.35.0"></script>
+  <script src="js/kyf-vault.js?v=1.35.0"></script>
 
   <!-- APP & SHELL -->
-  <script src="js/cadence-app.js?v=1.34.1"></script>
-  <script src="js/kyf-footer.js?v=1.34.1"></script>
-  <script src="js/kyf-features.js?v=1.34.1"></script>
-  <script src="js/kyf-nav.js?v=1.34.1"></script>
+  <script src="js/cadence-app.js?v=1.35.0"></script>
+  <script src="js/kyf-footer.js?v=1.35.0"></script>
+  <script src="js/kyf-features.js?v=1.35.0"></script>
+  <script src="js/kyf-nav.js?v=1.35.0"></script>
 </body>
 </html>

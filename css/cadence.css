@@ -1,4 +1,4 @@
-/* KYF Money Discipline (Cadence) — Version: v1.34.1 */
+/* KYF Money Discipline (Cadence) — Version: v1.35.0 */
 :root {
   --ink: #182620;
   --ink-soft: #3d4a44;
@@ -246,3 +246,5 @@ footer { margin-top: 56px; padding: 24px 0; border-top: 1px solid var(--line); f
 .idea-card h3 { margin: 0 0 4px; font-size: 19px; }
 .idea-card p:not(.idea-label) { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; }
 .idea-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.todo-goal { font-size: 12px; color: var(--teal-deep); margin-top: 3px; }

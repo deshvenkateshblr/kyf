@@ -1,6 +1,6 @@
 /**
- * Money Discipline — Calm Financial Checklist & Task Bucket (`js/cadence-app.js`)
- * Version: v1.34.1
+ * Money Discipline — Calm Financial Checklist & Ideas (`js/cadence-app.js`)
+ * Version: v1.35.0
  */
 (function () {
   "use strict";
@@ -132,38 +132,31 @@
     tasks = rawCadence.map(normalizeTask).filter(Boolean);
     syncGoalSteps();
 
-    if (selectedGoalId && goalsList.some((g) => g.id === selectedGoalId)) {
-      activeTab = "goals";
-    } else if (goalsList.length > 0) {
-      selectedGoalId = goalsList[0].id;
-    }
+    if (selectedGoalId && !goalsList.some((g) => g.id === selectedGoalId)) selectedGoalId = "";
   }
 
+  // Goal steps are not dumped into the checklist: they are offered one at a time and
+  // only become tasks when the user says "Yes, track it". Here we just drop steps of deleted goals.
   function syncGoalSteps() {
-    const K = window.KYF_GOALS;
-    if (!K || !Array.isArray(goalsList)) return;
+    if (!Array.isArray(goalsList)) return;
     const validIds = new Set(goalsList.map((g) => g.id));
     tasks = tasks.filter((t) => !t.goalId || validIds.has(t.goalId));
+  }
 
-    const existing = new Set(tasks.map((t) => t.id));
-    for (const g of goalsList) {
-      if (typeof K.checklistFor !== "function" || g.kind === "COVER") continue;
-      for (const st of K.checklistFor(g) || []) {
-        if (!existing.has(st.id)) {
-          tasks.push(normalizeTask({
-            id: st.id,
-            title: st.title,
-            dueDate: st.dueDate || "",
-            repeat: "none",
-            tool: st.pageUrl || "goals.html",
-            status: "open",
-            goalId: g.id,
-            custom: false
-          }));
-          existing.add(st.id);
-        }
-      }
+  /** The next step of each goal that is not tracked yet or set aside. The goal being viewed comes first. */
+  function goalIdeas() {
+    const K = window.KYF_GOALS;
+    if (!K || typeof K.checklistFor !== "function") return [];
+    const have = new Set(tasks.map((t) => t.id));
+    const skipped = new Set(readSkips());
+    const ordered = goalsList.slice().sort((a, b) => (b.id === selectedGoalId) - (a.id === selectedGoalId));
+    const out = [];
+    for (const g of ordered) {
+      if (g.kind === "COVER") continue;
+      const st = (K.checklistFor(g) || []).find((x) => !have.has(x.id) && !skipped.has(x.id));
+      if (st) out.push({ id: st.id, goalId: g.id, goalName: g.name, title: st.title, note: "For your goal: " + g.name, tool: st.pageUrl || "goals.html", days: 14, repeat: "none", cat: "Your goals" });
     }
+    return out;
   }
 
   async function persist(markDirty = true) {
@@ -182,7 +175,7 @@
     const title = String(data.title || "").trim();
     if (!title) return;
     tasks.unshift({
-      id: `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: data.id || `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       title,
       note: data.note || "",
       dueDate: data.dueDate || "",
@@ -191,8 +184,8 @@
       status: "open",
       doneAt: null,
       bucketId: data.bucketId || null,
-      goalId: null,
-      custom: true
+      goalId: data.goalId || null,
+      custom: !data.goalId
     });
     persist(true);
   }
@@ -247,6 +240,7 @@
         <div class="todo-main">
           <div class="todo-title">${esc(t.title)}</div>
           ${t.note ? `<div class="todo-note">${esc(t.note)}</div>` : ""}
+          ${t.goalId ? `<div class="todo-goal">🎯 ${esc((goalsList.find((g) => g.id === t.goalId) || {}).name || "Goal")}</div>` : ""}
         </div>
         <div class="todo-meta">
           ${rep ? `<span class="pill repeat">↻ ${esc(rep)}</span>` : ""}
@@ -259,13 +253,10 @@
   }
 
   function renderTabs() {
-    const personalOpen = tasks.filter((t) => !t.goalId && t.status === "open").length;
-    const dueSoon = tasks.filter((t) => !t.goalId && t.status === "open" && dueMeta(t.dueDate, false).days <= 14).length;
-    const goalOpen = tasks.filter((t) => t.goalId && t.status === "open").length;
+    const personalOpen = tasks.filter((t) => t.status === "open").length;
+    const dueSoon = tasks.filter((t) => t.status === "open" && dueMeta(t.dueDate, false).days <= 14).length;
 
     $("tabCountChecklist").textContent = personalOpen;
-    $("tabCountGoals").textContent = goalOpen;
-    $("tabBtnGoals").hidden = goalsList.length === 0;
 
     $("cadSummary").innerHTML = dueSoon > 0
       ? `<span class="summary-pill warn">${dueSoon} due soon</span>`
@@ -279,12 +270,11 @@
 
     $("viewChecklist").hidden = activeTab !== "checklist";
     $("viewBucket").hidden = activeTab !== "bucket";
-    $("viewGoals").hidden = activeTab !== "goals";
   }
 
   function renderChecklist() {
     const host = $("checklistHost");
-    const personal = tasks.filter((t) => !t.goalId);
+    const personal = tasks;
     const open = personal.filter((t) => t.status === "open").sort((a, b) => dueMeta(a.dueDate, false).days - dueMeta(b.dueDate, false).days);
     const done = personal.filter((t) => t.status === "done");
     renderIdea();
@@ -292,8 +282,8 @@
     if (personal.length === 0) {
       host.innerHTML = `
         <div class="empty-card">
-          <p>Your checklist is clear. Add a task above, or pick a ready-made routine from the bucket.</p>
-          <button type="button" class="btn-ghost" id="emptyOpenBucket">Browse Task Bucket &rarr;</button>
+          <p>Your checklist is clear. Add a task above, or browse ready-made ideas.</p>
+          <button type="button" class="btn-ghost" id="emptyOpenBucket">Browse ideas &rarr;</button>
         </div>
       `;
       const btn = $("emptyOpenBucket");
@@ -323,6 +313,8 @@
   function nextIdea() {
     const added = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
     const skipped = new Set(readSkips());
+    const gi = goalIdeas();
+    if (gi.length) return gi[0];
     for (const id of IDEA_ORDER) {
       const b = BUCKET.find((x) => x.id === id);
       if (b && !added.has(id) && !skipped.has(id) && usable(b)) return b;
@@ -347,22 +339,26 @@
   }
 
   function renderBucket() {
-    const cats = ["All", ...Array.from(new Set(BUCKET.filter(usable).map((b) => b.cat)))];
+    const cats = ["All", ...(goalIdeas().length ? ["Your goals"] : []), ...Array.from(new Set(BUCKET.filter(usable).map((b) => b.cat)))];
     if (!cats.includes(activeBucketCat)) activeBucketCat = "All";
     $("bucketCats").innerHTML = cats
       .map((c) => `<button type="button" class="cat-pill ${c === activeBucketCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
       .join("");
 
     const addedIds = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
+    const gideas = goalIdeas();
     const list = (activeBucketCat === "All" ? BUCKET : BUCKET.filter((b) => b.cat === activeBucketCat)).filter(usable);
 
-    $("bucketGrid").innerHTML = list.map((b) => {
+    const showGoals = gideas.length && (activeBucketCat === "All" || activeBucketCat === "Your goals");
+    const cards = (showGoals ? gideas : []).concat(activeBucketCat === "Your goals" ? [] : list);
+    $("bucketGrid").innerHTML = cards.map((b) => {
       const added = addedIds.has(b.id);
+      const goalCard = !!b.goalId;
       return `
         <div class="bucket-card ${added ? "is-added" : ""}">
           <div class="bucket-top">
             <span class="bucket-cat">${esc(b.cat)}</span>
-            <span class="bucket-rep">↻ ${esc(REPEAT_LABELS[b.repeat] || "One-time")}</span>
+            <span class="bucket-rep">${goalCard ? "One-time" : "↻ " + esc(REPEAT_LABELS[b.repeat] || "One-time")}</span>
           </div>
           <h3>${esc(b.title)}</h3>
           <p>${esc(b.note)}</p>
@@ -374,25 +370,20 @@
     }).join("");
   }
 
-  function renderGoalSteps() {
-    if (goalsList.length === 0) return;
-    const sel = $("goalSelect");
-    sel.innerHTML = goalsList.map((g) => {
-      const open = tasks.filter((t) => t.goalId === g.id && t.status === "open").length;
-      return `<option value="${esc(g.id)}" ${g.id === selectedGoalId ? "selected" : ""}>${esc(g.name)} (${open} open)</option>`;
-    }).join("");
-
-    const items = tasks.filter((t) => t.goalId === selectedGoalId);
-    $("goalStepsHost").innerHTML = items.length
-      ? `<div class="todo-list">${items.map(renderRow).join("")}</div>`
-      : `<div class="empty-card"><p>No steps for this goal yet.</p></div>`;
-  }
-
   function render() {
     renderTabs();
     if (activeTab === "checklist") renderChecklist();
     else if (activeTab === "bucket") renderBucket();
-    else if (activeTab === "goals") renderGoalSteps();
+  }
+
+  function addIdea(id) {
+    const g = goalIdeas().find((x) => x.id === id);
+    if (g) {
+      addTask({ id: g.id, title: g.title, note: g.note, dueDate: addDaysISO(todayISO(), g.days), tool: g.tool, goalId: g.goalId });
+      return;
+    }
+    const tpl = BUCKET.find((b) => b.id === id);
+    if (tpl) addTask({ title: tpl.title, note: tpl.note, dueDate: addDaysISO(todayISO(), tpl.days), repeat: tpl.repeat, tool: tpl.tool, bucketId: tpl.id });
   }
 
   // ---- Events --------------------------------------------------------------
@@ -427,7 +418,7 @@
       $("qaTitle").focus();
     });
 
-    ["checklistHost", "goalStepsHost"].forEach((id) => {
+    ["checklistHost"].forEach((id) => {
       $(id).addEventListener("click", (e) => {
         const btn = e.target.closest("[data-action]");
         if (!btn) return;
@@ -448,9 +439,7 @@
         renderIdea();
         return;
       }
-      const tpl = BUCKET.find((b) => b.id === id);
-      if (!tpl) return;
-      addTask({ title: tpl.title, note: tpl.note, dueDate: addDaysISO(todayISO(), tpl.days), repeat: tpl.repeat, tool: tpl.tool, bucketId: tpl.id });
+      addIdea(id);
     });
 
     $("bucketCats").addEventListener("click", (e) => {
@@ -463,22 +452,10 @@
     $("bucketGrid").addEventListener("click", (e) => {
       const btn = e.target.closest(".btn-bucket");
       if (!btn || btn.disabled) return;
-      const tpl = BUCKET.find((b) => b.id === btn.getAttribute("data-bucket-id"));
-      if (!tpl) return;
-      addTask({
-        title: tpl.title,
-        note: tpl.note,
-        dueDate: addDaysISO(todayISO(), tpl.days),
-        repeat: tpl.repeat,
-        tool: tpl.tool,
-        bucketId: tpl.id
-      });
-      if (window.KYF_VAULT) window.KYF_VAULT.showToast(`＋ Added "${tpl.title}"`, "success");
-    });
-
-    $("goalSelect").addEventListener("change", (e) => {
-      selectedGoalId = e.target.value;
-      renderGoalSteps();
+      const id = btn.getAttribute("data-bucket-id");
+      const title = (goalIdeas().find((x) => x.id === id) || BUCKET.find((b) => b.id === id) || {}).title;
+      addIdea(id);
+      if (window.KYF_VAULT && title) window.KYF_VAULT.showToast(`＋ Added "${title}"`, "success");
     });
 
     // Edit Drawer

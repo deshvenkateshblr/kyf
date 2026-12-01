@@ -233,7 +233,7 @@
   function stepsHtml(g, c) {
     if (g.kind === "COVER") return "";
     const tasks = cadence.filter((a) => a.goalId === g.id);
-    const list = tasks.length ? tasks : G.checklistFor(g);
+    const list = G.checklistFor(g).map((s) => tasks.find((t) => t.id === s.id) || s);
     const open = list.filter((a) => a.status !== "done");
     const funded = (c.saved || 0) > 0;
     const total = list.length + 1;

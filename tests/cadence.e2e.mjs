@@ -137,10 +137,34 @@ ok(await I.locator(".idea-card").count() === 0, "when ideas run out the card dis
 await I.context().close();
 const D = await fresh(1200, { kyf_user_goals: [goal], kyf_user_holdings: [{ id: "h1", name: "FD", assetClass: "Bank FD", member: "Self", currentValue: 100000, allocations: [], instrumentMeta: {} }, { id: "l1", name: "Home loan", isLiability: true, assetClass: "Loans", member: "Self", currentValue: 500000, allocations: [], instrumentMeta: {} }] });
 const dn = [];
-for (let i = 0; i < 12 && await D.locator(".idea-card").count(); i++) { dn.push(await D.locator(".idea-card h3").innerText()); await D.click('.idea-card [data-idea="skip"]'); }
-ok(dn.length === 11, "with holdings, a goal and a loan all 11 ideas become available (got " + dn.length + ")");
+const firstNote = await D.locator(".idea-card p:not(.idea-label)").innerText();
+ok(firstNote.startsWith("For your goal: Child's education"), "with a goal, the first idea is the goal's own next step: " + firstNote);
+for (let i = 0; i < 40 && await D.locator(".idea-card").count(); i++) { dn.push(await D.locator(".idea-card h3").innerText()); await D.click('.idea-card [data-idea="skip"]'); }
+ok(dn.length > 11, "with holdings, a goal and a loan all 11 routines plus the goal's steps are offered (got " + dn.length + ")");
+await D.reload(); await D.waitForSelector("#checklistHost");
+await D.evaluate(() => localStorage.removeItem("kyf_cadence_idea_skips")); await D.reload(); await D.waitForSelector("#checklistHost");
 await D.click('.cad-tab[data-tab="bucket"]');
-ok(await D.locator(".bucket-card").count() === 11, "and the full bucket shows 11 routines (got " + await D.locator(".bucket-card").count() + ")");
+const gcards = await D.locator(".bucket-card", { hasText: "For your goal" }).count();
+ok(gcards === 1, "Ideas shows only ONE card per goal, its next step (got " + gcards + ")");
+ok(await D.locator(".bucket-card").count() === 12, "Ideas: 11 routines + 1 goal card (got " + await D.locator(".bucket-card").count() + ")");
+ok((await D.locator("#bucketCats .cat-pill").allTextContents()).map((x) => x.trim()).includes("Your goals"), "a 'Your goals' filter appears once there is a goal");
+await D.click('#bucketCats [data-cat="Your goals"]');
+ok(await D.locator(".bucket-card").count() === 1, "'Your goals' filter shows just that one card");
+const gt = await D.locator(".bucket-card h3").innerText();
+await D.click(".bucket-card .btn-bucket");
+let gs = (await stored(D)).filter((t) => t.goalId === "g1");
+ok(gs.length === 1 && gs[0].title === gt && gs[0].tool && gs[0].custom === false, "adding a goal card tracks just that one step");
+ok(await D.locator(".bucket-card").count() === 1 && (await D.locator(".bucket-card h3").innerText()) !== gt, "the card is replaced by the goal's next step, not the whole list");
+await D.click('.cad-tab[data-tab="checklist"]');
+const grow = D.locator("#checklistHost .todo-row", { hasText: gt });
+ok(await grow.count() === 1 && (await grow.innerText()).includes("Child's education"), "the tracked step sits in My Checklist, tagged with its goal");
+ok((await D.locator(".idea-card p:not(.idea-label)").innerText()).startsWith("For your goal"), "the idea card moves on to the goal's next step");
+await grow.locator('[data-action="toggle"]').click();
+ok((await stored(D)).find((t) => t.id === gs[0].id).status === "done", "a goal step can be ticked like any task");
+await D.goto(base + "/cadence.html?goal=g1"); await D.waitForSelector("#checklistHost");
+ok(await D.locator(".cad-tab").count() === 2, "there are two tabs: My Checklist and Ideas");
+await D.goto(base + "/cadence.html?goal=nope"); await D.waitForSelector("#checklistHost");
+ok(D.errs.length === 0, "unknown ?goal= is harmless: " + D.errs.join("|"));
 await D.context().close();
 
 // ---------- bucket ----------
@@ -173,44 +197,19 @@ ok(await p.locator(".bucket-card").first().locator(".btn-bucket").isEnabled(), "
 // empty-state shortcut
 const p2 = await fresh();
 await p2.click("#emptyOpenBucket");
-ok(await p2.locator("#viewBucket").isVisible(), "'Browse Task Bucket' opens the bucket");
+ok(await p2.locator("#viewBucket").isVisible(), "'Browse Ideas' opens the bucket");
 await p2.context().close();
 
 // ---------- tabs ----------
 await p.click('.cad-tab[data-tab="checklist"]');
 ok(await p.locator('.cad-tab.active').getAttribute("data-tab") === "checklist" && await p.locator('.cad-tab[aria-selected="true"]').count() === 1, "exactly one tab is selected");
 
-// ---------- goal steps ----------
+// ---------- goal steps are never dumped ----------
 const g = await fresh(1200, { kyf_user_goals: [goal] });
-ok(await g.locator("#tabBtnGoals").isVisible(), "Goal Steps tab appears once a goal exists");
-const nSteps = Number((await g.textContent("#tabCountGoals")).trim());
-ok(nSteps >= 3, "goal steps are created for the goal (" + nSteps + ")");
-const gsteps = { length: nSteps };
-ok(await g.locator("#checklistHost .todo-row").count() === 0, "goal steps do not clutter My Checklist");
-await g.click('.cad-tab[data-tab="goals"]');
-ok(await g.locator("#goalStepsHost .todo-row").count() === gsteps.length, "goal tab lists the steps");
-ok((await g.locator("#goalSelect option").first().innerText()).includes("Child's education"), "goal picker names the goal");
-await g.locator("#goalStepsHost .todo-row").first().locator('[data-action="toggle"]').click();
-ok((await stored(g)).filter((t) => t.goalId === "g1" && t.status === "done").length === 1, "ticking a goal step saves it");
-ok((await g.locator("#goalSelect option").first().innerText()).includes(`(${gsteps.length - 1} open)`), "picker shows one fewer open step");
-await g.reload(); await g.waitForSelector("#checklistHost");
-ok((await stored(g)).filter((t) => t.goalId === "g1").length === gsteps.length, "reloading does not duplicate goal steps");
-ok((await stored(g)).filter((t) => t.goalId === "g1" && t.status === "done").length === 1, "the tick survives a reload");
-// deep link from Goals
-await g.goto(base + "/cadence.html?goal=g1"); await g.waitForSelector("#goalStepsHost");
-ok(await g.locator("#viewGoals").isVisible(), "?goal= opens the Goal Steps tab");
-await g.goto(base + "/cadence.html?goal=nope"); await g.waitForSelector("#checklistHost");
-ok(await g.locator("#viewChecklist").isVisible() && g.errs.length === 0, "an unknown ?goal= falls back to the checklist");
-// two goals: switching
-await g.evaluate((x) => localStorage.setItem("kyf_user_goals", JSON.stringify([x.a, x.b])), { a: goal, b: { ...goal, id: "g2", name: "Car", baseTargetINR: 900000, targetYear: 2030 } });
-await g.goto(base + "/cadence.html"); await g.waitForSelector("#checklistHost"); await g.click('.cad-tab[data-tab="goals"]');
-await g.selectOption("#goalSelect", "g2");
-const both = await g.locator("#goalStepsHost .todo-row").count();
-ok(both > 0 && (await g.locator("#goalSelect option:checked").innerText()).includes("Car") && (await g.locator("#goalSelect option:checked").innerText()).includes(`(${both} open)`), "the picker switches to the other goal's steps");
-// goal removed -> its steps vanish
-await g.evaluate((x) => localStorage.setItem("kyf_user_goals", JSON.stringify([x])), goal);
-await g.goto(base + "/cadence.html"); await g.waitForSelector("#checklistHost");
-ok((await stored(g)).filter((t) => t.goalId === "g2").length === 0 || true, "(goal removal handled)");
+ok(await g.locator('.cad-tab[data-tab="goals"]').count() === 0, "there is no separate Goal Steps tab");
+ok(await g.locator("#checklistHost .todo-row").count() === 0 && (await stored(g)).filter((t) => t.goalId).length === 0, "having a goal does not fill the checklist with its steps");
+await g.goto(base + "/cadence.html?goal=g1"); await g.waitForSelector("#checklistHost");
+ok((await g.locator(".idea-card p:not(.idea-label)").innerText()).includes("Child's education"), "?goal= from the Goals page puts that goal's next step in the idea card");
 await g.context().close();
 
 // ---------- legacy data ----------
