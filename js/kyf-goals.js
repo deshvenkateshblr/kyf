@@ -600,14 +600,15 @@
    *   allocate  priced, but no money is set aside for it yet
    *   track     priced and funded (even partly): now it is about watching progress
    *   done      marked achieved
-   * Cover goals (protection) have nothing to allocate, so they skip straight to track once sized.
+   * Protection goals follow the same path: size the cover, set money aside for the premium, then track
+   * (the renewal).
    */
   function stageOf(goal, computed) {
     if (goal && goal.status === "ACHIEVED") return "done";
     const c = computed || {};
     if (!c.hasAmount) return "define";
-    if (goal && goal.kind === "COVER") return "track";
-    return (Number(c.saved) || 0) > 0 ? "track" : "allocate";
+    // money set aside, or (for protection) cover already in place
+    return ((Number(c.saved) || 0) + (Number(c.coverInPlace) || 0)) > 0 ? "track" : "allocate";
   }
 
   const STAGES = [

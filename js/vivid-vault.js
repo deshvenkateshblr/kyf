@@ -1,6 +1,6 @@
 /**
  * Vividnova Vault Core (`js/vivid-vault.js`)
- * Version: v1.36.0
+ * Version: v1.37.0
  * ============================================================================
  * App-agnostic, zero-dependency client-side persistence & file vault engine.
  * Drop-in shared module for KYF, KYT, KYH, and all Vividnova web apps.

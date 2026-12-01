@@ -115,12 +115,36 @@ ok((await stored(p)).some((t) => t.title === "Late thing (renamed)"), "blank tit
 await er.locator('[data-action="edit"]').click(); await p.click("#deleteEditTaskBtn");
 ok(!(await stored(p)).some((t) => t.title === "Late thing (renamed)") && await rows(p).filter({ hasText: "Late thing" }).count() === 0, "delete removes the task");
 
+// ---------- bills and budget summary tasks ----------
+{
+  const B = await fresh();
+  await B.click('.cad-tab[data-tab="bucket"]');
+  ok((await B.locator("#bucketCats .cat-pill").allTextContents()).map((x) => x.trim()).includes("Bills & Budget"), "Ideas has a 'Bills & Budget' filter");
+  await B.click('#bucketCats [data-cat="Bills & Budget"]');
+  ok(await B.locator(".bucket-card").count() === 2, "two summary tasks: bills and budget");
+  await B.locator(".bucket-card", { hasText: "Pay and check your bills" }).locator(".btn-bucket").click();
+  await B.locator(".bucket-card", { hasText: "Monthly budget check-in" }).locator(".btn-bucket").click();
+  const bt2 = await stored(B);
+  const bills = bt2.find((t) => t.bucketId === "bk-bills"), bud = bt2.find((t) => t.bucketId === "bk-budget");
+  ok(bills && bills.repeat === "monthly" && /rent|credit card|utilit/i.test(bills.note), "bills task repeats monthly and names rent, cards and utilities");
+  ok(bud && bud.repeat === "monthly" && /spent|saved/i.test(bud.note) && /quarterly/i.test(bud.note), "budget task repeats monthly and looks at spending and saving, with quarterly as an option");
+  await B.click('.cad-tab[data-tab="checklist"]');
+  const brow = B.locator("#checklistHost .todo-row", { hasText: "Monthly budget check-in" });
+  await brow.locator('[data-action="edit"]').click(); await B.selectOption("#editRepeat", "quarterly"); await B.click('#editTaskForm button[type="submit"]');
+  ok((await stored(B)).find((t) => t.bucketId === "bk-budget").repeat === "quarterly", "the budget task can be switched to quarterly");
+  await B.context().close();
+}
+
 // ---------- one idea at a time ----------
 const I = await fresh();
 ok(await I.locator(".idea-card").count() === 1 && (await I.locator(".idea-label").innerText()).toLowerCase().includes("want to track this?"), "a new visitor is offered one idea, labelled 'Want to track this?'");
 ok((await I.locator(".idea-card h3").innerText()) === "Set your first goal", "a new profile with no goals is first asked to set a goal");
 await I.click('.idea-card [data-idea="skip"]');
 ok((await I.locator(".idea-card h3").innerText()) === "Add what you own", "then to add what they own");
+await I.click('.idea-card [data-idea="skip"]');
+ok((await I.locator(".idea-card h3").innerText()) === "Pay and check your bills", "then the bills summary task");
+await I.click('.idea-card [data-idea="skip"]');
+ok((await I.locator(".idea-card h3").innerText()) === "Monthly budget check-in", "then the budget check-in");
 await I.click('.idea-card [data-idea="skip"]');
 ok((await I.locator(".idea-card h3").innerText()) === "Health insurance review & renewal", "then routines that need no data start with health insurance");
 await I.click('.idea-card [data-idea="skip"]');
@@ -145,13 +169,13 @@ const firstNote = await D.locator(".idea-card p:not(.idea-label)").innerText();
 ok(firstNote.startsWith("For your goal: Child's education"), "with a goal, the first idea is the goal's own next step: " + firstNote);
 for (let i = 0; i < 40 && await D.locator(".idea-card").count(); i++) { dn.push(await D.locator(".idea-card h3").innerText()); await D.click('.idea-card [data-idea="skip"]'); }
 ok(!dn.includes("Set your first goal") && !dn.includes("Add what you own"), "the starter ideas disappear once there is a goal and a holding");
-ok(dn.length > 11, "with holdings, a goal and a loan all 11 routines plus the goal's steps are offered (got " + dn.length + ")");
+ok(dn.length > 13, "with holdings, a goal and a loan all 13 routines plus the goal's steps are offered (got " + dn.length + ")");
 await D.reload(); await D.waitForSelector("#checklistHost");
 await D.evaluate(() => localStorage.removeItem("kyf_cadence_idea_skips")); await D.reload(); await D.waitForSelector("#checklistHost");
 await D.click('.cad-tab[data-tab="bucket"]');
 const gcards = await D.locator(".bucket-card", { hasText: "For your goal" }).count();
 ok(gcards === 1, "Ideas shows only ONE card per goal, its next step (got " + gcards + ")");
-ok(await D.locator(".bucket-card").count() === 12, "Ideas: 11 routines (the two starter ideas are gone) + 1 goal card (got " + await D.locator(".bucket-card").count() + ")");
+ok(await D.locator(".bucket-card").count() === 14, "Ideas: 13 routines (the two starter ideas are gone) + 1 goal card (got " + await D.locator(".bucket-card").count() + ")");
 ok((await D.locator("#bucketCats .cat-pill").allTextContents()).map((x) => x.trim()).includes("Your goals"), "a 'Your goals' filter appears once there is a goal");
 await D.click('#bucketCats [data-cat="Your goals"]');
 ok(await D.locator(".bucket-card").count() === 1, "'Your goals' filter shows just that one card");
@@ -178,7 +202,7 @@ ok(await p.locator("#viewBucket").isVisible() && await p.locator("#viewChecklist
 const cats = await p.locator("#bucketCats .cat-pill").allTextContents();
 ok(cats[0] === "All" && ["Goals", "Portfolio", "Markets", "Protection"].every((c) => cats.includes(c)), "categories: " + cats.join());
 const all = await p.locator(".bucket-card").count();
-ok(all === 7, "with no holdings, goals or loans only the 7 ideas that can be acted on are offered (got " + all + ")");
+ok(all === 9, "with no holdings, goals or loans only the 9 ideas that can be acted on are offered (got " + all + ")");
 ok(!(await p.locator("#bucketGrid").innerText()).match(/broker holdings|goal progress|emergency fund|prepayment|file ITR/i), "routines that need data are hidden until it exists");
 for (const c of cats.slice(1)) { await p.click(`#bucketCats [data-cat="${c}"]`); const n = await p.locator(".bucket-card").count(); const lab = (await p.locator(".bucket-card .bucket-cat").allTextContents()).map((x) => x.trim()); ok(n > 0 && lab.every((l) => l === c), `filter "${c}" shows only ${c} (${n})`); }
 await p.click('#bucketCats [data-cat="All"]');

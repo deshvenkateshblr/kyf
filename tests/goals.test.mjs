@@ -151,7 +151,8 @@ console.log("Stages: Define, Allocate, Track");
   assert.equal(stage({ status: "ACHIEVED" }, 5000), "done");
   assert.equal(stage({ status: "ACHIEVED", baseTargetINR: 0 }), "done");
   assert.equal(K.stageOf({ kind: "COVER", baseTargetINR: 0 }, { hasAmount: false }), "define");
-  assert.equal(K.stageOf({ kind: "COVER", status: "ACTIVE" }, { hasAmount: true, saved: 0 }), "track");
+  assert.equal(K.stageOf({ kind: "COVER", status: "ACTIVE" }, { hasAmount: true, saved: 0 }), "allocate");
+  assert.equal(K.stageOf({ kind: "COVER", status: "ACTIVE" }, { hasAmount: true, saved: 0, coverInPlace: 500000 }), "track");
   assert.deepEqual(K.STAGES.map((x) => x.id), ["define", "allocate", "track", "done"]);
   console.log("  stages ok");
 }

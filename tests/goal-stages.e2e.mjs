@@ -50,6 +50,14 @@ ok(await p.locator('.goal-row[data-id="a"] [data-action="number"]').count() === 
 ok(p.errs.length === 0, "no page errors: " + p.errs.join("|"));
 await p.context().close();
 
+// protection follows the same path (no special case): size it, allocate for it, then track the cover in place
+p = await open([
+  G("t1", "Term cover", { kind: "COVER", coverType: "TERM_LIFE", coverNeededINR: 0 }),
+  G("t2", "Health cover", { kind: "COVER", coverType: "HEALTH", coverNeededINR: 1000000, coverInPlaceINR: 0 }),
+  G("t3", "Car cover", { kind: "COVER", coverType: "VEHICLE", coverNeededINR: 1000000, coverInPlaceINR: 500000 })]);
+ok((await stages(p)).join() === "define,allocate,track", "protection goals are grouped like any other: " + (await stages(p)).join());
+await p.context().close();
+
 // only stages with goals appear; a single goal shows a single group
 p = await open([G("x", "Car")]);
 ok((await stages(p)).join() === "allocate", "one priced, unfunded goal shows only Allocate");

@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Ideas (`js/cadence-app.js`)
- * Version: v1.36.0
+ * Version: v1.37.0
  */
 (function () {
   "use strict";
@@ -25,6 +25,8 @@
   const BUCKET = [
     { id: "bk-first-goal", needs: "nogoals", cat: "Goals", title: "Set your first goal", note: "Name something you are saving for, with a cost and a year. KYF works out the monthly amount.", repeat: "none", tool: "goals.html", days: 7 },
     { id: "bk-add-holdings", needs: "noholdings", cat: "Portfolio", title: "Add what you own", note: "Add one FD, fund, stock, gold or property so KYF can show where your money is.", repeat: "none", tool: "portfolio.html", days: 7 },
+    { id: "bk-bills", cat: "Bills & Budget", title: "Pay and check your bills", note: "Rent, credit card, utilities, insurance premiums and EMIs. Confirm each is paid or set to auto-pay.", repeat: "monthly", tool: "", days: 7 },
+    { id: "bk-budget", cat: "Bills & Budget", title: "Monthly budget check-in", note: "Look at what you spent and what you saved. Quarterly is fine too: change Repeat when you edit this task.", repeat: "monthly", tool: "", days: 30 },
     { id: "bk-portfolio-sync", needs: "holdings", cat: "Portfolio", title: "Update broker holdings & bank balances", note: "Import CSV/XLSX or refresh FD, EPF, and PPF values.", repeat: "quarterly", tool: "portfolio.html", days: 14 },
     { id: "bk-asset-mix", needs: "holdings", cat: "Portfolio", title: "Check asset allocation & concentration", note: "Verify Equity, Debt, and Gold mix matches your comfort.", repeat: "halfyearly", tool: "portfolio.html", days: 30 },
     { id: "bk-market-pulse", cat: "Markets", title: "Quarterly market & benchmark check-in", note: "Compare Nifty 50, SBI FD, Gold, and NHB RESIDEX calmly.", repeat: "quarterly", tool: "market-performance.html", days: 30 },
@@ -39,7 +41,7 @@
   ];
 
   // One idea at a time, in this order, skipping what is already added, not usable yet, or set aside.
-  const IDEA_ORDER = ["bk-first-goal", "bk-add-holdings", "bk-health-ins", "bk-term-ins", "bk-portfolio-sync", "bk-goal-review", "bk-emergency-fund", "bk-asset-mix", "bk-nominees", "bk-loan-prepay", "bk-market-pulse", "bk-itr-tax", "bk-vault-backup"];
+  const IDEA_ORDER = ["bk-first-goal", "bk-add-holdings", "bk-bills", "bk-budget", "bk-health-ins", "bk-term-ins", "bk-portfolio-sync", "bk-goal-review", "bk-emergency-fund", "bk-asset-mix", "bk-nominees", "bk-loan-prepay", "bk-market-pulse", "bk-itr-tax", "bk-vault-backup"];
   const SKIP_KEY = "kyf_cadence_idea_skips";
 
   let tasks = [];

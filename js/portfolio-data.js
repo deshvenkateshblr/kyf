@@ -1,6 +1,6 @@
 /**
  * KYF Family Portfolio Tracker — Data & Vault Lifecycle (`js/portfolio-data.js`)
- * Version: v1.36.0
+ * Version: v1.37.0
  * Unified with KYF App-Level .kyf Vault Format (cadence + portfolio + goals)
  */
 
