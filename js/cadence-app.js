@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Task Bucket (`js/cadence-app.js`)
- * Version: v1.33.0
+ * Version: v1.33.1
  */
 (function () {
   "use strict";
@@ -47,15 +47,19 @@
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
 
   // ---- Dates ---------------------------------------------------------------
-  function todayISO() {
-    const d = new Date();
+  // Local-date formatting: toISOString() is UTC and shifts dates by a day east of Greenwich (India).
+  function fmtISO(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function todayISO() {
+    return fmtISO(new Date());
   }
 
   function addDaysISO(baseISO, days) {
     const d = new Date((baseISO || todayISO()) + "T00:00:00");
     d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0, 10);
+    return fmtISO(d);
   }
 
   function nextRecurringDate(baseISO, repeat) {
@@ -65,7 +69,7 @@
     else if (repeat === "halfyearly") d.setMonth(d.getMonth() + 6);
     else if (repeat === "yearly") d.setFullYear(d.getFullYear() + 1);
     else return "";
-    return d.toISOString().slice(0, 10);
+    return fmtISO(d);
   }
 
   function dueMeta(dueDate, isDone) {
@@ -133,15 +137,15 @@
 
     const existing = new Set(tasks.map((t) => t.id));
     for (const g of goalsList) {
-      if (typeof K.goalSteps !== "function") continue;
-      for (const st of K.goalSteps(g) || []) {
+      if (typeof K.checklistFor !== "function" || g.kind === "COVER") continue;
+      for (const st of K.checklistFor(g) || []) {
         if (!existing.has(st.id)) {
           tasks.push(normalizeTask({
             id: st.id,
             title: st.title,
             dueDate: st.dueDate || "",
             repeat: "none",
-            tool: "goals.html",
+            tool: st.pageUrl || "goals.html",
             status: "open",
             goalId: g.id,
             custom: false

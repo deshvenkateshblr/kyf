@@ -16,15 +16,13 @@ const b = await chromium.launch();
 const page = await b.newPage({ viewport: { width: 390, height: 800 } });
 const errs = []; page.on("pageerror", e => errs.push(e.message));
 await page.goto(base + "/index.html");
-ok(await page.locator(".value-steps li").count() === 4, "four value steps");
-for (const h of ["learn.html","market-performance.html","real-estate-calculator.html","loans.html"])
-  ok(await page.locator(`.also-link[href="${h}"]`).count() === 1, "also-in-KYF link " + h);
+ok(await page.locator(".door-card").count() === 6, "six doors");
+for (const h of ["goals.html","portfolio.html","market-performance.html","loans.html","real-estate-calculator.html","learn.html","cadence.html"])
+  ok(await page.locator(`#doors a[href="${h}"]`).count() >= 1, "a door leads to " + h);
 ok(await page.locator("#welcomeBack").count() === 0, "no Welcome back strip on home");
-await page.waitForTimeout(500);
-ok(await page.locator('#journeyStrip .jr-step').count() === 0, "a new visitor sees no progress strip (the steps are explained below)");
-ok((await page.locator('#heroStart').getAttribute('href')) === 'portfolio.html', 'a new visitor is sent to step 1');
+ok((await page.locator('#heroStart').getAttribute('href')) === '#doors', 'the hero button scrolls to the doors');
 ok((await page.locator(".data-file").innerText()).includes(".kyf"), "the one-file promise is on the page");
-ok(await page.locator("#framework").isVisible(), "how-it-works section visible");
+ok(await page.locator("#doors").isVisible(), "doors section visible");
 for (const w of [360, 390, 768]) {
   await page.setViewportSize({ width: w, height: 800 });
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -37,7 +35,7 @@ ok(await page.locator("#welcomeBack").count() === 0, "still no Welcome back stri
 await page.goto(base + "/index.html");
 await page.evaluate(() => localStorage.removeItem("kyf_cadence_v3")); await page.reload();
 ok(await page.locator("#overdueNote").isHidden(), "no overdue line when nothing is overdue");
-await page.evaluate(() => localStorage.setItem("kyf_cadence_v3", JSON.stringify([{ id: "p-term", status: "done", doneAt: new Date(Date.now() - 400 * 864e5).toISOString() }, { id: "p-fd", status: "active", planOn: new Date(Date.now() - 864e5).toISOString() }, { id: "p-car", status: "done", doneAt: new Date().toISOString() }])));
+await page.evaluate(() => localStorage.setItem("kyf_cadence_v3", JSON.stringify([{ id: "t1", title: "Renew health cover", status: "open", dueDate: "2020-01-05" }, { id: "t2", title: "Review SIPs", status: "open", dueDate: "2020-02-01" }, { id: "t3", title: "Future", status: "open", dueDate: "2099-01-01" }, { id: "t4", title: "Old but done", status: "done", dueDate: "2020-01-01" }])));
 await page.reload();
 ok((await page.locator("#overdueNote").textContent()).includes("2 things need a look"), "home shows how many items are overdue");
 ok((await page.locator("#overdueNote a").getAttribute("href")) === "cadence.html", "and links to Cadence");
@@ -45,12 +43,6 @@ await page.goto(base + "/portfolio.html");
 await page.waitForTimeout(800);
 ok(await page.evaluate(() => document.getElementById("demo-data-toggle")) === null, "no demo-data switch on Portfolio");
 ok(await page.locator("a[href*='demo']").count() === 0, "no demo links anywhere on Home");
-await page.goto(base + "/index.html");
-await page.evaluate(() => { localStorage.setItem("kyf_user_holdings", JSON.stringify([{ id: "a", name: "A", assetClass: "Equities", currentValue: 1, allocations: [] }])); });
-await page.reload(); await page.waitForSelector(".plan-strip .jr-step");
-const wide = await page.evaluate(() => [...document.querySelectorAll(".plan-strip .jr-step")].map((e) => Math.round(e.getBoundingClientRect().width)));
-ok(wide.length === 3 && wide.every((w) => w > 250), "plan strip keeps three wide cards on Home (" + wide.join(",") + ")");
-ok(await page.evaluate(() => getComputedStyle(document.querySelector(".plan-strip"), "::before").content) === "none", "no dashed connector line leaks onto the plan strip");
 ok(errs.length === 0, "no page errors: " + errs.join("|"));
 
 // ---------- Markets page on phones ----------

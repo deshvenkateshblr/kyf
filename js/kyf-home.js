@@ -37,7 +37,7 @@
   // Your plan: three steps with progress. Returning visitors jump straight to their next step.
   if (window.KYF_JOURNEY) {
     window.KYF_JOURNEY.mount("#journeyStrip").then(function (model) {
-      // New visitors start with the 5 Doors; the progress strip is for people who have started
+      // New visitors start with the 6 doors; the progress strip is for people who have started
       var strip = document.getElementById("journeyStrip");
       if (strip && model && model.overall === 0) strip.textContent = "";
       if (!model || !model.next) return;
@@ -54,12 +54,18 @@
   }
 
   // Overdue check-ins: one quiet line with a way in. Nothing at all when nothing is overdue.
+  // Reads the Cadence checklist (open tasks whose due date has passed); goal steps are included.
   (function () {
     var note = document.getElementById("overdueNote");
-    if (!note || !window.KYF_PATH || !window.KYF_PATH_DATA) return;
+    if (!note) return;
     var records = [];
     try { records = JSON.parse(localStorage.getItem("kyf_cadence_v3") || "[]"); } catch (e) { return; }
-    var late = window.KYF_PATH.overdue(window.KYF_PATH_DATA, Array.isArray(records) ? records : []);
+    if (!Array.isArray(records)) return;
+    var d = new Date();
+    var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var late = records.filter(function (t) {
+      return t && t.status !== "done" && t.dueDate && String(t.dueDate).slice(0, 10) < today;
+    });
     if (!late.length) return;
     var names = late.slice(0, 2).map(function (i) { return i.title; }).join(", ");
     var more = late.length > 2 ? " and " + (late.length - 2) + " more" : "";

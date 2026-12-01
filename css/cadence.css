@@ -1,4 +1,4 @@
-/* KYF Money Discipline (Cadence) — Version: v1.33.0 */
+/* KYF Money Discipline (Cadence) — Version: v1.33.1 */
 :root {
   --ink: #182620;
   --ink-soft: #3d4a44;
@@ -79,6 +79,8 @@ header.nav {
   font-size: 11px; padding: 2px 7px; border-radius: 999px;
   background: var(--line); color: var(--ink);
 }
+.cad-tabs { overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 420px) { .cad-tab { padding: 10px 9px; gap: 5px; font-size: 12px; white-space: nowrap; } }
 .cad-tab.active .tab-count { background: var(--teal-soft); color: var(--teal-deep); }
 
 /* Quick Add */
@@ -131,7 +133,7 @@ header.nav {
 .todo-row.is-done .todo-title { text-decoration: line-through; color: var(--muted); }
 
 .todo-check {
-  width: 22px; height: 22px; border-radius: 50%;
+  width: 28px; height: 28px; border-radius: 50%;
   border: 2px solid var(--teal); background: transparent; color: #fff;
   font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
