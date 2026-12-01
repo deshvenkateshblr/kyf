@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Task Bucket (`js/cadence-app.js`)
- * Version: v1.34.0
+ * Version: v1.34.1
  */
 (function () {
   "use strict";
@@ -336,11 +336,11 @@
     if (!b) { host.innerHTML = ""; return; }
     host.innerHTML = `
       <div class="idea-card">
-        <p class="idea-label">An idea to try</p>
+        <p class="idea-label">Want to track this?</p>
         <h3>${esc(b.title)}</h3>
         <p>${esc(b.note)}</p>
         <div class="idea-actions">
-          <button type="button" class="btn-primary" data-idea="add" data-bucket-id="${esc(b.id)}">＋ Add to my checklist</button>
+          <button type="button" class="btn-primary" data-idea="add" data-bucket-id="${esc(b.id)}">＋ Yes, track it</button>
           <button type="button" class="btn-ghost" data-idea="skip" data-bucket-id="${esc(b.id)}">Not now</button>
         </div>
       </div>`;

@@ -117,7 +117,7 @@ ok(!(await stored(p)).some((t) => t.title === "Late thing (renamed)") && await r
 
 // ---------- one idea at a time ----------
 const I = await fresh();
-ok(await I.locator(".idea-card").count() === 1 && (await I.locator(".idea-label").innerText()).toLowerCase().includes("an idea to try"), "a new visitor is offered one idea, labelled 'An idea to try'");
+ok(await I.locator(".idea-card").count() === 1 && (await I.locator(".idea-label").innerText()).toLowerCase().includes("want to track this?"), "a new visitor is offered one idea, labelled 'Want to track this?'");
 ok((await I.locator(".idea-card h3").innerText()) === "Health insurance review & renewal", "first idea is health insurance (needs no data)");
 await I.click('.idea-card [data-idea="skip"]');
 ok((await I.locator(".idea-card h3").innerText()) === "Term life insurance & nominee check", "'Not now' shows a different idea");
