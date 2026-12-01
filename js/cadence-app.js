@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Task Bucket (`js/cadence-app.js`)
- * Version: v1.33.1
+ * Version: v1.34.0
  */
 (function () {
   "use strict";
@@ -23,20 +23,25 @@
   };
 
   const BUCKET = [
-    { id: "bk-portfolio-sync", cat: "Portfolio", title: "Update broker holdings & bank balances", note: "Import CSV/XLSX or refresh FD, EPF, and PPF values.", repeat: "quarterly", tool: "portfolio.html", days: 14 },
-    { id: "bk-asset-mix", cat: "Portfolio", title: "Check asset allocation & concentration", note: "Verify Equity, Debt, and Gold mix matches your comfort.", repeat: "halfyearly", tool: "portfolio.html", days: 30 },
+    { id: "bk-portfolio-sync", needs: "holdings", cat: "Portfolio", title: "Update broker holdings & bank balances", note: "Import CSV/XLSX or refresh FD, EPF, and PPF values.", repeat: "quarterly", tool: "portfolio.html", days: 14 },
+    { id: "bk-asset-mix", needs: "holdings", cat: "Portfolio", title: "Check asset allocation & concentration", note: "Verify Equity, Debt, and Gold mix matches your comfort.", repeat: "halfyearly", tool: "portfolio.html", days: 30 },
     { id: "bk-market-pulse", cat: "Markets", title: "Quarterly market & benchmark check-in", note: "Compare Nifty 50, SBI FD, Gold, and NHB RESIDEX calmly.", repeat: "quarterly", tool: "market-performance.html", days: 30 },
-    { id: "bk-goal-review", cat: "Goals", title: "Review goal progress & monthly SIPs", note: "Tag unassigned money and adjust SIPs if income changed.", repeat: "halfyearly", tool: "goals.html", days: 21 },
-    { id: "bk-emergency-fund", cat: "Goals", title: "Verify 6-month emergency fund buffer", note: "Confirm liquid savings/FDs cover 6 months of expenses.", repeat: "yearly", tool: "goals.html", days: 14 },
+    { id: "bk-goal-review", needs: "goals", cat: "Goals", title: "Review goal progress & monthly SIPs", note: "Tag unassigned money and adjust SIPs if income changed.", repeat: "halfyearly", tool: "goals.html", days: 21 },
+    { id: "bk-emergency-fund", needs: "holdings", cat: "Goals", title: "Verify 6-month emergency fund buffer", note: "Confirm liquid savings/FDs cover 6 months of expenses.", repeat: "yearly", tool: "goals.html", days: 14 },
     { id: "bk-health-ins", cat: "Protection", title: "Health insurance review & renewal", note: "Check sum insured, family members, and renewal date.", repeat: "yearly", tool: "", days: 30 },
     { id: "bk-term-ins", cat: "Protection", title: "Term life insurance & nominee check", note: "Confirm coverage matches current liabilities.", repeat: "yearly", tool: "", days: 30 },
     { id: "bk-nominees", cat: "Protection", title: "Audit nominees across bank, demat & EPF", note: "Ensure every financial account has an updated nominee.", repeat: "yearly", tool: "portfolio.html", days: 45 },
-    { id: "bk-loan-prepay", cat: "Debt & Tax", title: "Review loan rate & 1-extra-EMI prepayment", note: "Check if prepaying cuts significant interest.", repeat: "yearly", tool: "loans.html", days: 30 },
-    { id: "bk-itr-tax", cat: "Debt & Tax", title: "Collect AIS/TIS, capital gains & file ITR", note: "Reconcile broker tax P&L and Form 16 before July 31.", repeat: "yearly", tool: "portfolio.html", days: 60 },
+    { id: "bk-loan-prepay", needs: "loans", cat: "Debt & Tax", title: "Review loan rate & 1-extra-EMI prepayment", note: "Check if prepaying cuts significant interest.", repeat: "yearly", tool: "loans.html", days: 30 },
+    { id: "bk-itr-tax", needs: "holdings", cat: "Debt & Tax", title: "Collect AIS/TIS, capital gains & file ITR", note: "Reconcile broker tax P&L and Form 16 before July 31.", repeat: "yearly", tool: "portfolio.html", days: 60 },
     { id: "bk-vault-backup", cat: "Protection", title: "Save an offline .kyf backup copy", note: "Download your .kyf file to your personal drive.", repeat: "quarterly", tool: "", days: 7 }
   ];
 
+  // One idea at a time, in this order, skipping what is already added, not usable yet, or set aside.
+  const IDEA_ORDER = ["bk-health-ins", "bk-term-ins", "bk-portfolio-sync", "bk-goal-review", "bk-emergency-fund", "bk-asset-mix", "bk-nominees", "bk-loan-prepay", "bk-market-pulse", "bk-itr-tax", "bk-vault-backup"];
+  const SKIP_KEY = "kyf_cadence_idea_skips";
+
   let tasks = [];
+  let holdings = [];
   let goalsList = [];
   let activeTab = "checklist"; // "checklist" | "bucket" | "goals"
   let activeBucketCat = "All";
@@ -118,6 +123,11 @@
     } else {
       try { rawCadence = JSON.parse(localStorage.getItem("kyf_cadence_v3") || "[]"); } catch { rawCadence = []; }
     }
+
+    try {
+      holdings = vault && typeof vault.getSection === "function" ? ((await vault.getSection("portfolio")) || []) : [];
+      if (!Array.isArray(holdings)) holdings = [];
+    } catch { holdings = []; }
 
     tasks = rawCadence.map(normalizeTask).filter(Boolean);
     syncGoalSteps();
@@ -277,6 +287,7 @@
     const personal = tasks.filter((t) => !t.goalId);
     const open = personal.filter((t) => t.status === "open").sort((a, b) => dueMeta(a.dueDate, false).days - dueMeta(b.dueDate, false).days);
     const done = personal.filter((t) => t.status === "done");
+    renderIdea();
 
     if (personal.length === 0) {
       host.innerHTML = `
@@ -296,14 +307,54 @@
     `;
   }
 
+  // ---- Ideas: one suggestion at a time, only things the user can act on --------
+  function readSkips() {
+    try { const a = JSON.parse(localStorage.getItem(SKIP_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+  }
+  function writeSkips(list) { try { localStorage.setItem(SKIP_KEY, JSON.stringify(list)); } catch {} }
+
+  function usable(b) {
+    if (b.needs === "holdings") return holdings.some((h) => !h.isLiability);
+    if (b.needs === "goals") return goalsList.length > 0;
+    if (b.needs === "loans") return holdings.some((h) => h.isLiability);
+    return true;
+  }
+
+  function nextIdea() {
+    const added = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
+    const skipped = new Set(readSkips());
+    for (const id of IDEA_ORDER) {
+      const b = BUCKET.find((x) => x.id === id);
+      if (b && !added.has(id) && !skipped.has(id) && usable(b)) return b;
+    }
+    return null;
+  }
+
+  function renderIdea() {
+    const host = $("ideaHost");
+    const b = nextIdea();
+    if (!b) { host.innerHTML = ""; return; }
+    host.innerHTML = `
+      <div class="idea-card">
+        <p class="idea-label">An idea to try</p>
+        <h3>${esc(b.title)}</h3>
+        <p>${esc(b.note)}</p>
+        <div class="idea-actions">
+          <button type="button" class="btn-primary" data-idea="add" data-bucket-id="${esc(b.id)}">＋ Add to my checklist</button>
+          <button type="button" class="btn-ghost" data-idea="skip" data-bucket-id="${esc(b.id)}">Not now</button>
+        </div>
+      </div>`;
+  }
+
   function renderBucket() {
-    const cats = ["All", ...Array.from(new Set(BUCKET.map((b) => b.cat)))];
+    const cats = ["All", ...Array.from(new Set(BUCKET.filter(usable).map((b) => b.cat)))];
+    if (!cats.includes(activeBucketCat)) activeBucketCat = "All";
     $("bucketCats").innerHTML = cats
       .map((c) => `<button type="button" class="cat-pill ${c === activeBucketCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
       .join("");
 
     const addedIds = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
-    const list = activeBucketCat === "All" ? BUCKET : BUCKET.filter((b) => b.cat === activeBucketCat);
+    const list = (activeBucketCat === "All" ? BUCKET : BUCKET.filter((b) => b.cat === activeBucketCat)).filter(usable);
 
     $("bucketGrid").innerHTML = list.map((b) => {
       const added = addedIds.has(b.id);
@@ -386,6 +437,20 @@
         if (btn.getAttribute("data-action") === "toggle") toggleTask(taskId);
         else if (btn.getAttribute("data-action") === "edit") openEditDrawer(taskId);
       });
+    });
+
+    $("ideaHost").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-idea]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-bucket-id");
+      if (btn.getAttribute("data-idea") === "skip") {
+        writeSkips(readSkips().concat(id));
+        renderIdea();
+        return;
+      }
+      const tpl = BUCKET.find((b) => b.id === id);
+      if (!tpl) return;
+      addTask({ title: tpl.title, note: tpl.note, dueDate: addDaysISO(todayISO(), tpl.days), repeat: tpl.repeat, tool: tpl.tool, bucketId: tpl.id });
     });
 
     $("bucketCats").addEventListener("click", (e) => {

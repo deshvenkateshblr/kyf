@@ -1,4 +1,4 @@
-/* KYF Money Discipline (Cadence) — Version: v1.33.1 */
+/* KYF Money Discipline (Cadence) — Version: v1.34.0 */
 :root {
   --ink: #182620;
   --ink-soft: #3d4a44;
@@ -240,3 +240,9 @@ footer { margin-top: 56px; padding: 24px 0; border-top: 1px solid var(--line); f
   .todo-meta { width: 100%; justify-content: flex-end; }
 }
 [hidden] { display: none !important; }
+/* One idea at a time */
+.idea-card { background: var(--teal-soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+.idea-label { margin: 0 0 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal-deep); }
+.idea-card h3 { margin: 0 0 4px; font-size: 19px; }
+.idea-card p:not(.idea-label) { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; }
+.idea-actions { display: flex; flex-wrap: wrap; gap: 8px; }

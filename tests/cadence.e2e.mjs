@@ -115,13 +115,42 @@ ok((await stored(p)).some((t) => t.title === "Late thing (renamed)"), "blank tit
 await er.locator('[data-action="edit"]').click(); await p.click("#deleteEditTaskBtn");
 ok(!(await stored(p)).some((t) => t.title === "Late thing (renamed)") && await rows(p).filter({ hasText: "Late thing" }).count() === 0, "delete removes the task");
 
+// ---------- one idea at a time ----------
+const I = await fresh();
+ok(await I.locator(".idea-card").count() === 1 && (await I.locator(".idea-label").innerText()).toLowerCase().includes("an idea to try"), "a new visitor is offered one idea, labelled 'An idea to try'");
+ok((await I.locator(".idea-card h3").innerText()) === "Health insurance review & renewal", "first idea is health insurance (needs no data)");
+await I.click('.idea-card [data-idea="skip"]');
+ok((await I.locator(".idea-card h3").innerText()) === "Term life insurance & nominee check", "'Not now' shows a different idea");
+ok(await I.locator("#checklistHost .todo-row").count() === 0, "'Not now' adds nothing");
+await I.reload(); await I.waitForSelector("#checklistHost");
+ok((await I.locator(".idea-card h3").innerText()) === "Term life insurance & nominee check", "a skipped idea stays skipped after reload");
+await I.click('.idea-card [data-idea="add"]');
+const it = (await stored(I)).find((t) => t.bucketId === "bk-term-ins");
+ok(it && it.repeat === "yearly" && it.dueDate === iso(30), "'Add' puts the idea on the checklist with its repeat and date");
+ok(await I.locator(".idea-card h3").innerText() !== "Term life insurance & nominee check", "the added idea is replaced by the next one");
+ok(await I.locator(".idea-card").count() === 1, "still only one idea at a time");
+// idea routines that need data wait for it
+const names = [];
+for (let i = 0; i < 10 && await I.locator(".idea-card").count(); i++) { names.push(await I.locator(".idea-card h3").innerText()); await I.click('.idea-card [data-idea="skip"]'); }
+ok(!names.some((n) => /broker holdings|goal progress|emergency fund|prepayment|ITR/i.test(n)), "no idea needs data the user has not entered: " + names.join(" / "));
+ok(await I.locator(".idea-card").count() === 0, "when ideas run out the card disappears");
+await I.context().close();
+const D = await fresh(1200, { kyf_user_goals: [goal], kyf_user_holdings: [{ id: "h1", name: "FD", assetClass: "Bank FD", member: "Self", currentValue: 100000, allocations: [], instrumentMeta: {} }, { id: "l1", name: "Home loan", isLiability: true, assetClass: "Loans", member: "Self", currentValue: 500000, allocations: [], instrumentMeta: {} }] });
+const dn = [];
+for (let i = 0; i < 12 && await D.locator(".idea-card").count(); i++) { dn.push(await D.locator(".idea-card h3").innerText()); await D.click('.idea-card [data-idea="skip"]'); }
+ok(dn.length === 11, "with holdings, a goal and a loan all 11 ideas become available (got " + dn.length + ")");
+await D.click('.cad-tab[data-tab="bucket"]');
+ok(await D.locator(".bucket-card").count() === 11, "and the full bucket shows 11 routines (got " + await D.locator(".bucket-card").count() + ")");
+await D.context().close();
+
 // ---------- bucket ----------
 await p.click('.cad-tab[data-tab="bucket"]');
 ok(await p.locator("#viewBucket").isVisible() && await p.locator("#viewChecklist").isHidden(), "bucket tab shows only the bucket");
 const cats = await p.locator("#bucketCats .cat-pill").allTextContents();
-ok(cats[0] === "All" && ["Portfolio", "Markets", "Goals", "Protection", "Debt & Tax"].every((c) => cats.includes(c)), "categories: " + cats.join());
+ok(cats[0] === "All" && ["Markets", "Protection"].every((c) => cats.includes(c)), "categories: " + cats.join());
 const all = await p.locator(".bucket-card").count();
-ok(all === 11, "11 ready-made routines (got " + all + ")");
+ok(all === 5, "with no holdings, goals or loans only the 5 routines that can be acted on are offered (got " + all + ")");
+ok(!(await p.locator("#bucketGrid").innerText()).match(/broker holdings|goal progress|emergency fund|prepayment|file ITR/i), "routines that need data are hidden until it exists");
 for (const c of cats.slice(1)) { await p.click(`#bucketCats [data-cat="${c}"]`); const n = await p.locator(".bucket-card").count(); const lab = (await p.locator(".bucket-card .bucket-cat").allTextContents()).map((x) => x.trim()); ok(n > 0 && lab.every((l) => l === c), `filter "${c}" shows only ${c} (${n})`); }
 await p.click('#bucketCats [data-cat="All"]');
 const first = p.locator(".bucket-card").first();
@@ -129,7 +158,7 @@ const ttl = await first.locator("h3").innerText();
 await first.locator(".btn-bucket").click();
 ok(await first.locator(".btn-bucket").isDisabled() && (await first.locator(".btn-bucket").innerText()).includes("Added"), "added card is marked and cannot be added twice");
 const bt = (await stored(p)).find((t) => t.bucketId);
-ok(bt && bt.title === ttl && bt.repeat === "quarterly" && bt.dueDate === iso(14) && bt.tool === "portfolio.html", "bucket task carries repeat, due date and tool");
+ok(bt && bt.title === ttl && bt.repeat === "quarterly" && bt.dueDate === iso(30) && bt.tool === "market-performance.html", "bucket task carries repeat, due date and tool");
 ok((await p.textContent("#tabCountChecklist")).trim() === "5", "checklist count updates (5 open)");
 await p.click('.cad-tab[data-tab="checklist"]');
 ok(await rows(p).filter({ hasText: ttl }).count() === 1, "bucket task appears in the checklist");
