@@ -147,6 +147,7 @@ global.indexedDB = {
 
 // Load kyf-vault.js and portfolio-data.js code
 eval(fs.readFileSync(path.resolve("js/kyf-goals.js"), "utf8"));
+eval(fs.readFileSync(path.resolve("js/kyf-policies.js"), "utf8"));
 eval(fs.readFileSync(path.resolve("js/vivid-vault.js"), "utf8"));
 const vaultCode = fs.readFileSync(path.resolve("js/kyf-vault.js"), "utf8");
 eval(vaultCode);
@@ -438,6 +439,31 @@ async function runTests() {
   assert(kyt.isDirty() === true, "KYT vault is dirty");
   assert(mockLocalStorage.getItem("kyf_unsaved_since_save") !== "1", "Multi-app isolation test: kyt.markDirty() does not mutate kyf_unsaved_since_save");
   assert(global.KYF_VAULT.isDirty() === false, "KYF_VAULT remains clean");
+
+  // Test 13: protection goals migrate into policies
+  console.log("\n[TEST GROUP 13] Protection goals become policies");
+  {
+    const old = { app: "Know Your Finance", version: "3.0.0", fileType: "kyf-vault", data: { goals: [
+      { id: "home", name: "Home", baseTargetINR: 5000000, targetYear: 2035 },
+      { id: "t1", name: "Term life cover", kind: "COVER", templateId: "term_life", coverNeededINR: 20000000, coverInPlaceINR: 10000000, annualPremiumINR: 18000 },
+      { id: "h1", name: "Health cover", kind: "COVER", templateId: "health_cover", coverNeededINR: 1000000, coverInPlaceINR: 0, annualPremiumINR: 0 }] } };
+    const n = global.KYF_VAULT.normalizePayload ? global.KYF_VAULT.normalizePayload(old) : null;
+    assert(n && n.data.goals.length === 1 && n.data.goals[0].id === "home", "opening an old file keeps real goals and removes protection goals");
+    assert(n && n.data.policies.length === 1 && n.data.policies[0].type === "TERM_LIFE" && n.data.policies[0].coverINR === 10000000 && n.data.policies[0].annualPremiumINR === 18000, "a protection goal with cover in place becomes a term policy");
+    assert(n && !n.data.policies.some((p) => p.type === "HEALTH"), "a sized-but-unbought protection goal is not turned into a policy");
+    await global.KYF_VAULT.setSection("policies", [{ id: "p1", type: "HEALTH", name: "Star Health", coverINR: 1000000, annualPremiumINR: 20000, renewalDate: "2027-03-01" }], { markDirty: false });
+    const pl = await global.KYF_VAULT.getSection("policies");
+    assert(pl.length === 1 && pl[0].renewalDate === "2027-03-01", "policies save and read back");
+    const payload = await global.KYF_VAULT.createPayload();
+    assert(Array.isArray(payload.data.policies) && payload.data.policies.length === 1, "policies are written into the .kyf file");
+    await global.KYF_VAULT.setSection("goals", [{ id: "g9", name: "Old cover", kind: "COVER", templateId: "term_life", coverInPlaceINR: 5000000, annualPremiumINR: 9000 }, { id: "g8", name: "Car", baseTargetINR: 800000, targetYear: 2030 }], { markDirty: false });
+    const goalsNow = await global.KYF_VAULT.getSection("goals");
+    const polsNow = await global.KYF_VAULT.getSection("policies");
+    assert(!goalsNow.some((g) => g.kind === "COVER") && goalsNow.some((g) => g.id === "g8"), "saving a protection goal moves it out of goals");
+    assert(polsNow.length === 2 && polsNow.some((p) => p.id === "pol_g9"), "and into policies, next to the existing one");
+    await global.KYF_VAULT.setSection("policies", [], { markDirty: false });
+    await global.KYF_VAULT.setSection("goals", [], { markDirty: false });
+  }
 
   console.log(`\n========================================`);
   console.log(`TEST SUMMARY: ${passed} passed, ${failed} failed`);

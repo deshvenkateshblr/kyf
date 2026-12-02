@@ -135,6 +135,28 @@ ok(!(await stored(p)).some((t) => t.title === "Late thing (renamed)") && await r
   await B.context().close();
 }
 
+// ---------- policy renewals become ideas ----------
+{
+  const R = await fresh(1200, { kyf_policies_v1: [
+    { id: "p1", type: "HEALTH", name: "Star Health", coverINR: 1000000, renewalDate: iso(12) },
+    { id: "p2", type: "TERM_LIFE", name: "HDFC Term", coverINR: 10000000, renewalDate: iso(-4) },
+    { id: "p3", type: "VEHICLE", name: "Car policy", renewalDate: iso(200) },
+    { id: "p4", type: "HOME", name: "No date" }] });
+  const first = await R.locator(".idea-card h3").innerText();
+  ok(first === "Renew HDFC Term", "the policy whose renewal date has passed comes first: " + first);
+  ok((await R.locator(".idea-card p:not(.idea-label)").innerText()).includes("Renewal date passed"), "the note says the date passed");
+  await R.click('.idea-card [data-idea="add"]');
+  const rt = (await stored(R)).find((t) => t.id === "renew_p2");
+  ok(rt && rt.repeat === "yearly" && rt.dueDate === iso(-4) && rt.tool === "portfolio.html", "tracking creates a yearly renewal task due on the renewal date");
+  ok((await R.locator(".idea-card h3").innerText()) === "Renew Star Health", "next is the policy renewing in 12 days");
+  await R.click('.idea-card [data-idea="skip"]');
+  const after = await R.locator(".idea-card h3").innerText();
+  ok(after !== "Renew Car policy" && after !== "Renew No date", "policies renewing in 200 days or with no date are not offered yet: " + after);
+  await R.click('.cad-tab[data-tab="bucket"]');
+  ok(!(await R.locator("#bucketCats .cat-pill").allTextContents()).map((x) => x.trim()).includes("Your policies"), "'Your policies' filter hides when nothing is due to renew");
+  await R.context().close();
+}
+
 // ---------- one idea at a time ----------
 const I = await fresh();
 ok(await I.locator(".idea-card").count() === 1 && (await I.locator(".idea-label").innerText()).toLowerCase().includes("want to track this?"), "a new visitor is offered one idea, labelled 'Want to track this?'");

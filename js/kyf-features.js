@@ -21,9 +21,9 @@
       id: "goals", benefit: "Know the monthly amount each goal needs, in tomorrow’s rupees.", topOrder: 2, group: "plan", icon: "🎯", name: "Goals", href: "goals.html", topBar: true,
       tagline: "What are you saving for?",
       can: [
-        "Start from an idea (home, college, retirement, insurance) or type your own",
+        "Start from an idea (home, college, retirement) or type your own",
         "See each goal in future rupees and the monthly SIP it needs",
-        "Size retirement and term cover from your own figures",
+        "Size retirement from your own figures",
         "Check whether all your goals fit your monthly surplus"
       ],
       cta: "Add a goal"
@@ -45,7 +45,8 @@
         "Add stocks, mutual funds, gold, property, FDs and loans by searching their name",
         "Import holdings from a broker CSV or Excel file",
         "View by asset class, goal or institution, for the whole family or one member",
-        "Spot Regular-plan funds that cost more than their Direct twin"
+        "Spot Regular-plan funds that cost more than their Direct twin",
+        "Keep your term, health and other policies with renewal dates (not counted in net worth)"
       ],
       cta: "Open Portfolio"
     },

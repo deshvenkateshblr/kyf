@@ -3265,3 +3265,28 @@ button {
 .is-hidden { display: none; }
 th.th-right { text-align: right; }
 .text-muted { color:var(--muted); }
+
+/* ---------- Protection you hold ---------- */
+.pol-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 28px 0 40px; }
+.pol-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.pol-head h2 { margin: 0 0 2px; font-size: 22px; }
+.pol-sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+.pol-nudge { margin: 12px 0 0; padding: 10px 12px; background: var(--amber-soft, #fbeedd); border-radius: 10px; font-size: 13.5px; color: var(--ink-soft); }
+.pol-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.pol-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+.pol-row:hover { border-color: var(--teal); }
+.pol-icon { font-size: 20px; }
+.pol-main { flex: 1; min-width: 150px; display: flex; flex-direction: column; }
+.pol-main small { color: var(--muted); font-size: 12.5px; }
+.pol-cover { font-family: var(--mono); font-weight: 700; }
+.pol-chip { font: 11.5px var(--mono); padding: 3px 9px; border-radius: 999px; background: var(--line); color: var(--ink-soft); }
+.pol-chip--soon { background: var(--amber-soft, #fbeedd); color: #82470e; }
+.pol-chip--late { background: #f7dcd8; color: #8a2e22; }
+.pol-helper { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.pol-helper summary { cursor: pointer; font-weight: 700; color: var(--teal-deep); }
+.pol-helper-body { margin-top: 12px; }
+.pol-grid, .pol-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.pol-fields { grid-template-columns: 1fr; }
+.pol-grid label, .pol-fields label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-soft); }
+.pol-input { padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: 15px var(--sans); background: #fff; color: var(--ink); }
+.pol-result { margin: 12px 0 0; font-size: 14px; color: var(--ink-soft); }

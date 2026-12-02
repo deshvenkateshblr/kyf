@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Ideas (`js/cadence-app.js`)
- * Version: v1.37.0
+ * Version: v1.38.0
  */
 (function () {
   "use strict";
@@ -46,6 +46,7 @@
 
   let tasks = [];
   let holdings = [];
+  let policies = [];
   let goalsList = [];
   let activeTab = "checklist"; // "checklist" | "bucket" | "goals"
   let activeBucketCat = "All";
@@ -133,6 +134,10 @@
       if (!Array.isArray(holdings)) holdings = [];
     } catch { holdings = []; }
 
+    try {
+      policies = vault && typeof vault.getSection === "function" && window.KYF_POLICIES ? window.KYF_POLICIES.normalizeList(await vault.getSection("policies")) : [];
+    } catch { policies = []; }
+
     tasks = rawCadence.map(normalizeTask).filter(Boolean);
     syncGoalSteps();
 
@@ -145,6 +150,27 @@
     if (!Array.isArray(goalsList)) return;
     const validIds = new Set(goalsList.map((g) => g.id));
     tasks = tasks.filter((t) => !t.goalId || validIds.has(t.goalId));
+  }
+
+  /** A renewal reminder for each policy that renews soon (or whose date has passed) and is not tracked yet. */
+  function renewalIdeas() {
+    const P = window.KYF_POLICIES;
+    if (!P) return [];
+    const have = new Set(tasks.map((t) => t.id));
+    const skipped = new Set(readSkips());
+    const today = todayISO();
+    const horizon = addDaysISO(today, 60);
+    const out = [];
+    for (const p of policies) {
+      if (!p.renewalDate) continue;
+      const id = "renew_" + p.id;
+      if (have.has(id) || skipped.has(id)) continue;
+      const due = p.renewalDate < today ? p.renewalDate : P.nextRenewal(p, today);
+      if (due > horizon) continue;
+      const pretty = new Date(due + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      out.push({ id, title: "Renew " + p.name, note: (due < today ? "Renewal date passed on " : "Renews on ") + pretty + ". Check the premium and cover before you pay.", tool: "portfolio.html", dueDate: due, repeat: "yearly", cat: "Your policies", policy: true });
+    }
+    return out.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   }
 
   /** The next step of each goal that is not tracked yet or set aside. The goal being viewed comes first. */
@@ -319,6 +345,8 @@
   function nextIdea() {
     const added = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
     const skipped = new Set(readSkips());
+    const ri = renewalIdeas();
+    if (ri.length) return ri[0];
     const gi = goalIdeas();
     if (gi.length) return gi[0];
     for (const id of IDEA_ORDER) {
@@ -345,26 +373,26 @@
   }
 
   function renderBucket() {
-    const cats = ["All", ...(goalIdeas().length ? ["Your goals"] : []), ...Array.from(new Set(BUCKET.filter(usable).map((b) => b.cat)))];
+    const cats = ["All", ...(renewalIdeas().length ? ["Your policies"] : []), ...(goalIdeas().length ? ["Your goals"] : []), ...Array.from(new Set(BUCKET.filter(usable).map((b) => b.cat)))];
     if (!cats.includes(activeBucketCat)) activeBucketCat = "All";
     $("bucketCats").innerHTML = cats
       .map((c) => `<button type="button" class="cat-pill ${c === activeBucketCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
       .join("");
 
     const addedIds = new Set(tasks.filter((t) => t.bucketId && t.status === "open").map((t) => t.bucketId));
-    const gideas = goalIdeas();
+    const gideas = renewalIdeas().concat(goalIdeas());
     const list = (activeBucketCat === "All" ? BUCKET : BUCKET.filter((b) => b.cat === activeBucketCat)).filter(usable);
 
-    const showGoals = gideas.length && (activeBucketCat === "All" || activeBucketCat === "Your goals");
-    const cards = (showGoals ? gideas : []).concat(activeBucketCat === "Your goals" ? [] : list);
+    const personal = gideas.filter((x) => activeBucketCat === "All" || x.cat === activeBucketCat);
+    const cards = personal.concat(["Your goals", "Your policies"].includes(activeBucketCat) ? [] : list);
     $("bucketGrid").innerHTML = cards.map((b) => {
       const added = addedIds.has(b.id);
-      const goalCard = !!b.goalId;
+      const goalCard = !!b.goalId || !!b.policy;
       return `
         <div class="bucket-card ${added ? "is-added" : ""}">
           <div class="bucket-top">
             <span class="bucket-cat">${esc(b.cat)}</span>
-            <span class="bucket-rep">${goalCard ? "One-time" : "↻ " + esc(REPEAT_LABELS[b.repeat] || "One-time")}</span>
+            <span class="bucket-rep">${b.policy ? "↻ Yearly" : goalCard ? "One-time" : "↻ " + esc(REPEAT_LABELS[b.repeat] || "One-time")}</span>
           </div>
           <h3>${esc(b.title)}</h3>
           <p>${esc(b.note)}</p>
@@ -383,6 +411,11 @@
   }
 
   function addIdea(id) {
+    const r = renewalIdeas().find((x) => x.id === id);
+    if (r) {
+      addTask({ id: r.id, title: r.title, note: r.note, dueDate: r.dueDate, repeat: r.repeat, tool: r.tool });
+      return;
+    }
     const g = goalIdeas().find((x) => x.id === id);
     if (g) {
       addTask({ id: g.id, title: g.title, note: g.note, dueDate: addDaysISO(todayISO(), g.days), tool: g.tool, goalId: g.goalId });
@@ -459,7 +492,7 @@
       const btn = e.target.closest(".btn-bucket");
       if (!btn || btn.disabled) return;
       const id = btn.getAttribute("data-bucket-id");
-      const title = (goalIdeas().find((x) => x.id === id) || BUCKET.find((b) => b.id === id) || {}).title;
+      const title = (renewalIdeas().concat(goalIdeas()).find((x) => x.id === id) || BUCKET.find((b) => b.id === id) || {}).title;
       addIdea(id);
       if (window.KYF_VAULT && title) window.KYF_VAULT.showToast(`＋ Added "${title}"`, "success");
     });

@@ -12,13 +12,13 @@
 
   <title>Family Portfolio Tracker | Know Your Finance (KYF)</title>
   <link rel="icon" href="css/kyf_logo.png">
-  <link rel="stylesheet" href="css/kyf-unsaved.css?v=1.37.0">
+  <link rel="stylesheet" href="css/kyf-unsaved.css?v=1.38.0">
 
   <!-- Application Stylesheet with v1.4.8 Cache-Busting -->
-  <link rel="stylesheet" href="css/kyf-drawer.css?v=1.37.0">
-  <link rel="stylesheet" href="css/portfolio.css?v=1.37.0">
-  <link rel="stylesheet" href="css/journey.css?v=1.37.0">
-  <link rel="stylesheet" href="css/assign.css?v=1.37.0">
+  <link rel="stylesheet" href="css/kyf-drawer.css?v=1.38.0">
+  <link rel="stylesheet" href="css/portfolio.css?v=1.38.0">
+  <link rel="stylesheet" href="css/journey.css?v=1.38.0">
+  <link rel="stylesheet" href="css/assign.css?v=1.38.0">
 </head>
 <body>
 
@@ -242,7 +242,68 @@
         <!-- Populated by js/portfolio-app.js -->
       </div>
     </div>
+
+    <!-- ==========================================================================
+         PROTECTION YOU HOLD: policies are bought and renewed, so they are listed here but
+         never counted in net worth or allocation
+         ========================================================================== -->
+    <section class="pol-card" id="protectionSection" aria-labelledby="polTitle">
+      <div class="pol-head">
+        <div>
+          <h2 id="polTitle">🛡️ Protection</h2>
+          <p class="pol-sub" id="polSub">Insurance you hold. Not counted in net worth.</p>
+        </div>
+        <button type="button" class="btn-pill btn-pill--primary" id="polAddBtn">＋ Add a policy</button>
+      </div>
+      <p class="pol-nudge" id="polNudge" hidden></p>
+      <div class="pol-list" id="polList"></div>
+      <details class="pol-helper" id="polHelper">
+        <summary>How much term cover do I need?</summary>
+        <div class="pol-helper-body">
+          <div class="pol-grid">
+            <label>Yearly income (₹)<input type="number" min="0" id="termIncome" class="pol-input"></label>
+            <label>Loans to clear (₹)<input type="number" min="0" id="termLoans" class="pol-input"></label>
+            <label>Goals to fund (₹)<input type="number" min="0" id="termGoals" class="pol-input"></label>
+            <label>Family yearly expenses (₹)<input type="number" min="0" id="termExpenses" class="pol-input"></label>
+            <label>Years they need support<input type="number" min="0" id="termYears" class="pol-input"></label>
+            <label>Savings and cover you have (₹)<input type="number" min="0" id="termOffset" class="pol-input"></label>
+          </div>
+          <button type="button" class="btn-pill" id="termGoalsBtn">Add up my open goals</button>
+          <p class="pol-result" id="termResult" aria-live="polite">Fill in your income or the family's needs to see two ways of sizing the cover.</p>
+        </div>
+      </details>
+    </section>
   </main>
+
+  <!-- ADD / EDIT POLICY DRAWER -->
+  <div class="drawer-overlay" id="polOverlay" role="dialog" aria-modal="true" aria-labelledby="polDrawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h3 id="polDrawerTitle">Add a policy</h3>
+        <button type="button" class="modal-close" id="polCloseBtn" aria-label="Close panel">&times;</button>
+      </div>
+      <form id="polForm" class="drawer-form">
+        <div class="drawer-body">
+          <input type="hidden" id="polId">
+          <div class="pol-fields">
+            <label>Type<select id="polType" class="pol-input"></select></label>
+            <label>Insurer or plan name<input type="text" id="polName" class="pol-input" placeholder="e.g. HDFC Click 2 Protect"></label>
+            <label>Cover (sum assured, ₹)<input type="number" id="polCover" class="pol-input" min="0" step="1" placeholder="e.g. 10000000"></label>
+            <label>Yearly premium (₹)<input type="number" id="polPremium" class="pol-input" min="0" step="1" placeholder="e.g. 18000"></label>
+            <label>Renews on<input type="date" id="polRenewal" class="pol-input"></label>
+          </div>
+        </div>
+        <div class="modal-actions drawer-actions">
+          <button type="button" class="btn-pill btn-pill--danger" id="polDeleteBtn" hidden>Delete</button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn-pill" id="polCancelBtn">Cancel</button>
+            <button type="submit" class="btn-pill btn-pill--primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
 
   <!-- Toast Notification Pill -->
   <div id="kyf-toast" class="toast-notice" role="alert" aria-live="polite"></div>
@@ -624,32 +685,34 @@
   <!-- ==========================================================================
        DATASETS (Auto-Generated Daily by admin/sync_market_data.py)
        ========================================================================== -->
-  <script src="data/market-status.js?v=1.37.0"></script>
-  <script src="data/market-pulse.js?v=1.37.0"></script>
-  <script src="data/market-corporate-actions.js?v=1.37.0"></script>
-  <script src="data/market-equities.js?v=1.37.0"></script>
-  <script src="data/market-mf.js?v=1.37.0"></script>
-  <script src="data/market-us.js?v=1.37.0"></script>
-  <script src="data/market-realestate.js?v=1.37.0"></script>
-  <script src="data/market-holidays.js?v=1.37.0"></script>
+  <script src="data/market-status.js?v=1.38.0"></script>
+  <script src="data/market-pulse.js?v=1.38.0"></script>
+  <script src="data/market-corporate-actions.js?v=1.38.0"></script>
+  <script src="data/market-equities.js?v=1.38.0"></script>
+  <script src="data/market-mf.js?v=1.38.0"></script>
+  <script src="data/market-us.js?v=1.38.0"></script>
+  <script src="data/market-realestate.js?v=1.38.0"></script>
+  <script src="data/market-holidays.js?v=1.38.0"></script>
 
   <!-- ==========================================================================
-       PORTFOLIO MODULE SCRIPTS (with ?v=1.37.0 Cache-Busting)
+       PORTFOLIO MODULE SCRIPTS (with ?v=1.38.0 Cache-Busting)
        ========================================================================== -->
-  <script src="js/kyf-goals.js?v=1.37.0"></script>
-  <script src="js/vivid-vault.js?v=1.37.0"></script>
-  <script src="js/kyf-vault.js?v=1.37.0"></script>
-  <script src="js/portfolio-data.js?v=1.37.0"></script>
-  <script src="js/portfolio-engine.js?v=1.37.0"></script>
-  <script src="js/kyf-assign.js?v=1.37.0"></script>
-  <script src="js/portfolio-importer.js?v=1.37.0"></script>
-  <script src="js/portfolio-app.js?v=1.37.0"></script>
-  <script src="js/kyf-journey.js?v=1.37.0"></script>
-  <script src="js/kyf-footer.js?v=1.37.0"></script>
-  <script src="js/kyf-features.js?v=1.37.0"></script>
-  <script src="data/kyf-terms.js?v=1.37.0"></script>
-  <script src="js/kyf-nav.js?v=1.37.0"></script>
-  <script src="js/kyf-terms.js?v=1.37.0"></script>
+  <script src="js/kyf-goals.js?v=1.38.0"></script>
+  <script src="js/vivid-vault.js?v=1.38.0"></script>
+  <script src="js/kyf-policies.js?v=1.38.0"></script>
+  <script src="js/kyf-vault.js?v=1.38.0"></script>
+  <script src="js/portfolio-data.js?v=1.38.0"></script>
+  <script src="js/portfolio-engine.js?v=1.38.0"></script>
+  <script src="js/kyf-assign.js?v=1.38.0"></script>
+  <script src="js/portfolio-importer.js?v=1.38.0"></script>
+  <script src="js/portfolio-policies.js?v=1.38.0"></script>
+  <script src="js/portfolio-app.js?v=1.38.0"></script>
+  <script src="js/kyf-journey.js?v=1.38.0"></script>
+  <script src="js/kyf-footer.js?v=1.38.0"></script>
+  <script src="js/kyf-features.js?v=1.38.0"></script>
+  <script src="data/kyf-terms.js?v=1.38.0"></script>
+  <script src="js/kyf-nav.js?v=1.38.0"></script>
+  <script src="js/kyf-terms.js?v=1.38.0"></script>
 </body>
 </html>
 

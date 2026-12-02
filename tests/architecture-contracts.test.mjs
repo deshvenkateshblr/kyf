@@ -13,6 +13,7 @@ assert(htmlFiles.length >= 8, `Expected at least 8 HTML files, found ${htmlFiles
 const ORDER_RULES = [
   ["js/vivid-vault.js", "js/kyf-vault.js"],
   ["js/kyf-goals.js", "js/kyf-vault.js"],
+  ["js/kyf-policies.js", "js/kyf-vault.js"],
   ["js/kyf-vault.js", "js/portfolio-app.js"],
   ["js/kyf-vault.js", "js/goals-app.js"],
   ["js/kyf-vault.js", "js/cadence-app.js"],

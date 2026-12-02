@@ -1,6 +1,6 @@
 /**
  * KYF Vault Configuration (`js/kyf-vault.js`)
- * Version: v1.37.0
+ * Version: v1.38.0
  * Requires: js/vivid-vault.js
  */
 (function (global) {
@@ -54,12 +54,18 @@
     if (Array.isArray(rawData.goals) || Array.isArray(rawData.portfolioGoals)) {
       normalizedData.goals = unifyGoals(rawData.portfolioGoals, rawData.goals);
     }
+    if (Array.isArray(rawData.policies)) normalizedData.policies = rawData.policies;
+    // Older files kept protection as goals; they become policies you hold
+    if (global.KYF_POLICIES && Array.isArray(normalizedData.goals)) {
+      const sp = global.KYF_POLICIES.splitCoverGoals(normalizedData.goals, normalizedData.policies);
+      if (sp.hadCover || sp.policies.length) { normalizedData.goals = sp.goals; normalizedData.policies = sp.policies; }
+    }
     if (Array.isArray(normalizedData.cadence) && !/^3\./.test(String(parsed.version || ""))) {
       normalizedData.cadence = global.KYF_GOALS ? global.KYF_GOALS.migrateCadence(normalizedData.cadence) : normalizedData.cadence;
     }
 
     for (const [key, val] of Object.entries(rawData)) {
-      if (!["cadence", "portfolio", "holdings", "portfolioGoals", "goals", "members"].includes(key)) {
+      if (!["cadence", "portfolio", "holdings", "portfolioGoals", "goals", "members", "policies"].includes(key)) {
         normalizedData[key] = val;
       }
     }
@@ -120,6 +126,17 @@
     summary: (g) => (Array.isArray(g) ? `${g.length} goals` : "")
   });
 
+  // 3b. Protection you hold (term, health, ...): not a goal, so it is its own section
+  const policiesAdapter = VividVault.localStorageAdapter("kyf_policies_v1", {
+    summary: (a) => (Array.isArray(a) ? `${a.length} policies` : "")
+  });
+  KYF_VAULT.registerSection("policies", {
+    read: async () => (global.KYF_POLICIES ? global.KYF_POLICIES.normalizeList(await policiesAdapter.read()) : await policiesAdapter.read()),
+    write: async (list) => policiesAdapter.write(global.KYF_POLICIES ? global.KYF_POLICIES.normalizeList(list) : list),
+    summary: policiesAdapter.summary,
+    validate: (a) => Array.isArray(a)
+  });
+
   KYF_VAULT.registerSection("goals", {
     read: async () => {
       const stored = await goalsAdapter.read();
@@ -131,7 +148,14 @@
           if (Array.isArray(parsed)) legacy = parsed;
         }
       } catch {}
-      const list = unifyGoals(stored, legacy);
+      let list = unifyGoals(stored, legacy);
+      // Protection used to be a goal. Move any that are left into policies, once.
+      if (global.KYF_POLICIES && list.some((g) => g && g.kind === "COVER")) {
+        const sp = global.KYF_POLICIES.splitCoverGoals(list, await policiesAdapter.read());
+        list = sp.goals;
+        await policiesAdapter.write(sp.policies);
+        await goalsAdapter.write(list);
+      }
       if (legacy.length) {
         await goalsAdapter.write(list);
         try { localStorage.removeItem(STORAGE_KEY_GOALS_LEGACY); } catch {}
@@ -140,7 +164,13 @@
     },
     write: async (goals) => {
       if (!Array.isArray(goals)) return;
-      await goalsAdapter.write(unifyGoals(goals));
+      let list = unifyGoals(goals);
+      if (global.KYF_POLICIES && list.some((g) => g && g.kind === "COVER")) {
+        const sp = global.KYF_POLICIES.splitCoverGoals(list, await policiesAdapter.read());
+        list = sp.goals;
+        await policiesAdapter.write(sp.policies);
+      }
+      await goalsAdapter.write(list);
       try { localStorage.removeItem(STORAGE_KEY_GOALS_LEGACY); } catch {}
     },
     summary: goalsAdapter.summary,
