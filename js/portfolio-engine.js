@@ -1,6 +1,6 @@
 /**
  * KYF Family Portfolio Tracker — Live Market Valuation & Aggregation Engine (`js/portfolio-engine.js`)
- * Version: v1.38.0
+ * Version: v1.38.1
  * Pure Vanilla ES6+ | O(1) Indexing, Live Valuation, Multi-Horizon Returns (1M, 3M, 6M, 1Y),
  * Goal Envelopes, Macro Inflation Compounding, Virtual Lot Splitting,
  * Dual-Unit Commodity & Real Estate Engine (Gold Grams + RESIDEX Sq.Ft + INR) & Divergence Detection
@@ -388,8 +388,7 @@ window.KYF_PORTFOLIO_ENGINE = (() => {
       }
     }
 
-    // Protection (cover) goals are not funded from holdings
-    goals = (goals || []).filter((g) => g.kind !== "COVER");
+    goals = goals || [];
     const goalMap = new Map();
     for (const g of goals) {
       const infl = calculateInflationAdjustedTarget(g, macroRates, baseYear);

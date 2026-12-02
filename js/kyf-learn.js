@@ -54,7 +54,7 @@
       var raw = JSON.parse(localStorage.getItem("kyf_user_goals") || "[]");
       for (var i = 0; i < raw.length; i++) {
         var g = G.normalizeGoal(raw[i]);
-        if (g && g.kind !== "COVER" && g.status !== "ACHIEVED" && g.baseTargetINR > 0) return { goal: g, calc: G.computeGoal(g, 0) };
+        if (g && g.status !== "ACHIEVED" && g.baseTargetINR > 0) return { goal: g, calc: G.computeGoal(g, 0) };
       }
     } catch (e) { /* storage blocked or unreadable: sample numbers are used */ }
     return null;

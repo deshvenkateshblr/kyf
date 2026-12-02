@@ -21,7 +21,7 @@
   const SOON_DAYS = 30;
 
   const text = (h) => `${h.assetClass || ""} ${h.subCategory || ""} ${h.name || ""}`.toLowerCase();
-  const isGoal = (g) => g && g.kind !== "COVER" && g.status !== "ACHIEVED";
+  const isGoal = (g) => g && g.status !== "ACHIEVED";
 
   /** How many things the app can see for this task. Only a hint; the person still confirms. */
   function hintCount(key, ctx) {

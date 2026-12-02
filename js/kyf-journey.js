@@ -12,9 +12,9 @@
 
   function compute(goals, holdings) {
     const gs = (goals || []).filter((g) => g && g.status !== "ACHIEVED");
-    const planned = gs.filter((g) => g.kind !== "COVER");
+    const planned = gs;
     const hs = (holdings || []).filter((h) => h && !h.isLiability);
-    const goalsDone = gs.filter((g) => g.kind === "COVER" || ((Number(g.baseTargetINR) || 0) > 0 && Number(g.targetYear) > 0));
+    const goalsDone = gs.filter((g) => (Number(g.baseTargetINR) || 0) > 0 && Number(g.targetYear) > 0);
     const assigned = hs.filter((h) => allocsOf(h).length > 0);
     const ready = hs.length > 0 && planned.length > 0;
 

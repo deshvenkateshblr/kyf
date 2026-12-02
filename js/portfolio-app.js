@@ -1,6 +1,6 @@
 /**
  * KYF Family Portfolio Tracker — Application Controller (`js/portfolio-app.js`)
- * Version: v1.38.0
+ * Version: v1.38.1
  * Pure Vanilla ES6+ | Top-Level Family Scope Selector, View Tabs, Multi-Select Pill Strip,
  * Horizon Toggle (1M, 3M, 6M, 1Y), Goal Envelopes, Macro Inflation Compounding,
  * Virtual Lot Splitting, Mobile-Optimized Aligned TreeGrid
@@ -1247,7 +1247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const un = unassignedHoldings(enriched);
     if (!un.length) { el.hidden = true; return; }
     const total = un.reduce((sum, h) => sum + (Number(h.currentValue) || 0), 0);
-    const goalsExist = rawGoals.some((g) => g.kind !== "COVER");
+    const goalsExist = rawGoals.length > 0;
     el.hidden = false;
     el.innerHTML = `<span><strong>${formatINR(total)}</strong> in ${un.length} holding${un.length > 1 ? "s" : ""} ${goalsExist ? "has no goal yet" : "is not for anything yet"}.</span>` +
       `<button type="button" class="btn-pill btn-pill--primary" id="btn-open-assign">🎯 ${goalsExist ? "Give it a job" : "Set a goal for it"}</button>`;
@@ -2537,7 +2537,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         : [];
 
       let goalOptions = `<option value="">None / General Wealth</option>`;
-      goalsList.filter((g) => g.kind !== "COVER").forEach((g) => {
+      goalsList.forEach((g) => {
         goalOptions += `<option value="${escapeHTML(g.id)}">${g.icon || "🎯"} ${escapeHTML(g.name)} (${g.targetYear || "Goal"})</option>`;
       });
       goalOptions += `<option value="__new__">＋ New goal…</option>`;

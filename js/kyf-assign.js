@@ -39,7 +39,7 @@
 
   function suggest(holdings, goals, thisYear) {
     const year = thisYear || new Date().getFullYear();
-    const open = (goals || []).filter((g) => g.kind !== "COVER" && g.status !== "ACHIEVED" && g.id);
+    const open = (goals || []).filter((g) => g.status !== "ACHIEVED" && g.id);
     const yrs = (g) => Math.max(0, (Number(g.targetYear) || year + 5) - year);
     const out = new Map();
     const pick = (list) => (list.length ? list[0].id : null);
@@ -73,7 +73,7 @@
     const create = typeof opts.createGoal === "function" ? opts.createGoal : null;
     const onChange = typeof opts.onChange === "function" ? opts.onChange : () => {};
     const only = opts.holdingIds ? new Set(opts.holdingIds) : null;
-    let goals = (opts.goals || []).filter((g) => g.kind !== "COVER" && g.id);
+    let goals = (opts.goals || []).filter((g) => g.id);
     const all = (opts.holdings || []).filter((h) => isAssignable(h) && (!only || only.has(h.id)));
     const work = new Map(all.map((h) => [h.id, allocsOf(h).map((a) => ({ goalId: a.goalId, percentage: Number(a.percentage) || 0 }))]));
     const initial = JSON.stringify([...work.entries()]);
