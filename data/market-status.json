@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-08 02:00:34 UTC",
-  "lastSyncedIST": "08 Dec 2026, 07:30 AM IST",
+  "generatedAtUTC": "2026-12-08 06:09:02 UTC",
+  "lastSyncedIST": "08 Dec 2026, 11:39 AM IST",
   "overallStatus": "HEALTHY",
   "totalFeeds": 6,
   "healthyFeeds": 6,
@@ -11,7 +11,7 @@
       "status": "HEALTHY",
       "asOf": "2026-12-07",
       "count": 2803,
-      "details": "2,803 stocks (501 Nifty 500)",
+      "details": "2,803 stocks (500 Nifty 500)",
       "source": "NSE India EOD Bhavcopy (CM)",
       "horizons": [
         "1M",

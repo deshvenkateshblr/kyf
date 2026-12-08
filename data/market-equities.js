@@ -3,7 +3,7 @@ window.KYF_MARKET_EQUITIES = {
   asOf: "2026-12-07",
   horizons: {"latest": "2026-12-07", "m1": "2026-11-06", "m3": "2026-09-07", "m6": "2026-06-05", "y1": "2025-12-05"},
   columns: ["symbol", "companyName", "closePrice", "ret1m", "ret3m", "ret6m", "ret1y", "isN500", "isin"],
-  nifty500Count: 501,
+  nifty500Count: 500,
   stocks: [
   ["20MICRONS", "20 MICRONS LTD", 174.08, -4.99, -22.56, -11.08, -7.73, 0, "INE144J01027"],
   ["360ONE", "360 ONE WAM LIMITED", 1228.0, 7.25, 8.01, 14.35, 7.09, 1, "INE466L01038"],
