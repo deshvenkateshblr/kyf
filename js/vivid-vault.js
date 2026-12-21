@@ -1,6 +1,6 @@
 /**
  * Vividnova Vault Core (`js/vivid-vault.js`)
- * Version: v1.38.1
+ * Version: v1.39.0
  * ============================================================================
  * App-agnostic, zero-dependency client-side persistence & file vault engine.
  * Drop-in shared module for KYF, KYT, KYH, and all Vividnova web apps.
@@ -230,6 +230,7 @@
 
       this.lastFileName = fileName;
       this.markClean();
+      try { if (window.KYF_COUNT) window.KYF_COUNT("file/save"); } catch (e) { /* anonymous tap count, see js/kyf-counter.js */ }
       this.showToast(`✓ Data saved & exported to ${fileName}`, "success");
       return fileName;
     }
@@ -329,7 +330,9 @@
       if (!file) return;
       try {
         const { payload, sourceFileName } = await this.parseFile(file);
-        return await this.importPayload(payload, sourceFileName);
+        const result = await this.importPayload(payload, sourceFileName);
+        try { if (window.KYF_COUNT) window.KYF_COUNT("file/open"); } catch (e) { /* anonymous tap count, see js/kyf-counter.js */ }
+        return result;
       } catch (err) {
         console.error("[VividVault] Open file error:", err);
         alert("Error loading file: " + err.message);

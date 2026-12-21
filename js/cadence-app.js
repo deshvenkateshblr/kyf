@@ -1,6 +1,6 @@
 /**
  * Money Discipline — Calm Financial Checklist & Ideas (`js/cadence-app.js`)
- * Version: v1.38.1
+ * Version: v1.39.0
  */
 (function () {
   "use strict";

@@ -486,3 +486,7 @@ a.door-card:hover .door-arrow { transform: translateX(4px); }
 @media (max-width: 640px) {
   .doors-grid { grid-template-columns: 1fr; }
 }
+
+/* "Do not count my visits" switch in the Your data panel (js/kyf-counter.js) */
+.linkish { font: inherit; color: var(--teal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.linkish:hover, .linkish:focus-visible { color: var(--ink); }

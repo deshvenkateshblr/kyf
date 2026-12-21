@@ -43,3 +43,9 @@
 ## 3. Custom Events
 - `vault:dirtychange` (`document`) — dispatched by `VividVault` when unsaved state toggles (`detail: { dirty, appSlug }`).
 - `kyf:path-rendered` (`document`) — dispatched by `cadence-app.js` after rendering path tasks.
+## 4. Visit counter (`js/kyf-counter.js`)
+Anonymous page-view counting through GoatCounter (no cookies, no personal data). Loaded on every page; `window.KYF_COUNT(name)` is a safe no-op until it is on.
+- **Sends:** the page path (never anything after `?` or `#`), page title, the referring site's address, and a few tap names: `door/<page>` (home), `file/save`, `file/open`. Never holdings, goals, amounts, policies, loans or file contents.
+- **Silent when:** not on `vividnova.com`/`www.vividnova.com` (localhost and previews send nothing), Do Not Track, Global Privacy Control, or the person pressed "Do not count my visits" (home page, Your data; stored as `kyf_nocount` in localStorage).
+- **Site:** `CODE` at the top of the file (`vividnova`, shared with the other Vividnova apps; KYF paths start `/kyf/`). Empty it to switch off. Dashboard: `https://<code>.goatcounter.com`.
+- **Tests:** `tests/counter.e2e.mjs` (the tests set `KYF_COUNTER_CODE` and `KYF_COUNTER_ANYHOST`; real visitors never do).
