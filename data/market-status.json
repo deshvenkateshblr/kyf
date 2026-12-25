@@ -1,6 +1,6 @@
 {
-  "generatedAtUTC": "2026-12-24 23:00:36 UTC",
-  "lastSyncedIST": "25 Dec 2026, 04:30 AM IST",
+  "generatedAtUTC": "2026-12-25 23:00:00 UTC",
+  "lastSyncedIST": "26 Dec 2026, 04:30 AM IST",
   "overallStatus": "HEALTHY",
   "totalFeeds": 6,
   "healthyFeeds": 6,
@@ -43,8 +43,8 @@
       "status": "HEALTHY",
       "asOf": "2026-12-24",
       "count": 225,
-      "fxRateUsdInr": 92.91,
-      "details": "225 instruments \u2022 US market close (New York time) \u2022 USD/INR: \u20b992.91",
+      "fxRateUsdInr": 92.95,
+      "details": "225 instruments \u2022 US market close (New York time) \u2022 USD/INR: \u20b992.95",
       "source": "GitHub us_bhavcopy & Yahoo Finance",
       "horizons": [
         "1M",
