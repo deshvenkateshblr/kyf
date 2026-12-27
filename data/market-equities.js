@@ -3,7 +3,7 @@ window.KYF_MARKET_EQUITIES = {
   asOf: "2026-12-24",
   horizons: {"latest": "2026-12-24", "m1": "2026-11-23", "m3": "2026-09-24", "m6": "2026-06-24", "y1": "2025-12-24"},
   columns: ["symbol", "companyName", "closePrice", "ret1m", "ret3m", "ret6m", "ret1y", "isN500", "isin"],
-  nifty500Count: 500,
+  nifty500Count: 501,
   stocks: [
   ["20MICRONS", "20 MICRONS LTD", 167.17, -7.35, -21.84, -19.6, -15.51, 0, "INE144J01027"],
   ["360ONE", "360 ONE WAM LIMITED", 1233.7, 2.71, 14.15, 12.16, 3.15, 1, "INE466L01038"],
@@ -1038,7 +1038,7 @@ window.KYF_MARKET_EQUITIES = {
   ["HEALTHY", "BIRLASLAMC - HEALTHY", 19.68, 9.52, 14.29, 20.22, 29.99, 0, "INF209KB10C2"],
   ["HECPROJECT", "HEC INFRA PROJECTS LTD", 103.87, -2.17, -10.19, -24.25, -15.71, 0, "INE558R01013"],
   ["HEGAM", "HEG ADVANCED MATERIAL LTD", 323.25, 24.97, 37.41, null, null, 1, "INE545A01024"],
-  ["HEGRAPHITE", "HEG LIMITED", 573.65, null, null, null, null, 0, "INE0Y9J01020"],
+  ["HEGRAPHITE", "HEG LIMITED", 573.65, null, null, null, null, 1, "INE0Y9J01020"],
   ["HEIDELBERG", "HEIDELBERGCEMENT (I) LTD", 113.5, -4.49, -18.63, -26.51, -35.26, 0, "INE578A01017"],
   ["HEMIPROP", "HEMISPHERE PROP IND LTD", 102.71, -3.28, -13.57, -25.55, -21.68, 0, "INE0AJG01018"],
   ["HERANBA", "HERANBA INDUSTRIES LTD", 127.28, -11.07, -26.12, -32.22, -49.98, 0, "INE694N01015"],
