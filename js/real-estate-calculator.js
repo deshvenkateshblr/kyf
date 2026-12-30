@@ -56,24 +56,30 @@
 
         const L = loadingPct / 100;
         const sbuaArea = Math.round(carpetArea * (1 + L));
-        const brokerRate = Math.round(carpetRate / (1 + L));
+        // Only a rate the person typed is ever called a builder's quote.
+        const quote = Math.max(0, Number(document.getElementById("reCalcQuote")?.value) || 0);
+        const onCarpet = document.getElementById("reCalcBasis")?.value === "carpet";
+        const quotedCarpetRate = quote ? Math.round(onCarpet ? quote : quote * (1 + L)) : 0;
+        const usedRate = quotedCarpetRate || carpetRate;
         const commonArea = sbuaArea - carpetArea;
-        const baseCost = carpetArea * carpetRate;
+        const baseCost = carpetArea * usedRate;
         const commonCost = Math.round(baseCost * (L / (1 + L)));
         const frictionCost = Math.round(baseCost * 0.07);
         const totalCost = baseCost + frictionCost;
         const effectiveCarpetRate = Math.round(totalCost / carpetArea);
-        const realityGapPct = (((effectiveCarpetRate - brokerRate) / brokerRate) * 100).toFixed(1);
+        const vsCityPct = ((usedRate - carpetRate) / carpetRate) * 100;
 
         const brokerRateEl = document.getElementById("reCalcBrokerRate");
-        if (brokerRateEl) brokerRateEl.textContent = `₹${formatNumber(brokerRate, 0)} / sq.ft.`;
+        if (brokerRateEl) brokerRateEl.textContent = quote ? `₹${formatNumber(quote, 0)} / sq.ft.` : "—";
         const brokerSubEl = document.getElementById("reCalcBrokerSub");
-        if (brokerSubEl) brokerSubEl.textContent = `Quoted on ${formatNumber(sbuaArea, 0)} sq.ft. gross area`;
+        if (brokerSubEl) brokerSubEl.textContent = !quote ? "Type a quoted rate to compare"
+          : onCarpet ? `On ${formatNumber(carpetArea, 0)} sq.ft. carpet area`
+          : `On ${formatNumber(sbuaArea, 0)} sq.ft. super built-up = ₹${formatNumber(quotedCarpetRate, 0)} per carpet sq.ft.`;
 
         const carpetRateEl = document.getElementById("reCalcCarpetRate");
         if (carpetRateEl) carpetRateEl.textContent = `₹${formatNumber(carpetRate, 0)} / sq.ft.`;
         const carpetSubEl = document.getElementById("reCalcCarpetSub");
-        if (carpetSubEl) carpetSubEl.textContent = `Paid for ${formatNumber(carpetArea, 0)} sq.ft. usable space`;
+        if (carpetSubEl) carpetSubEl.textContent = `NHB RESIDEX, ${cityName}`;
 
         const livingAreaEl = document.getElementById("reCalcLivingAreaText");
         if (livingAreaEl) livingAreaEl.textContent = `${formatNumber(carpetArea, 0)} sq.ft. (${formatInrLakhCrore(baseCost - commonCost)})`;
@@ -92,9 +98,13 @@
 
         const insightEl = document.getElementById("reCalcInsightText");
         if (insightEl) {
-          insightEl.innerHTML = `
-            💡 <strong>KYF Reality Check:</strong> The builder brochure quotes <strong>₹${formatNumber(brokerRate, 0)}/sq.ft.</strong> on paper. But after absorbing <strong>${loadingPct}% common area loading</strong> (${formatNumber(commonArea, 0)} sq.ft. of corridors/lifts) and <strong>7% statutory registration friction</strong>, your true all-in cost per livable square foot is <strong>₹${formatNumber(effectiveCarpetRate, 0)}/sq.ft.</strong> &mdash; an effective <strong>+${realityGapPct}% premium</strong> over the headline advertisement!
-          `;
+          const allIn = `<strong>₹${formatNumber(effectiveCarpetRate, 0)}/sq.ft.</strong>`;
+          const duty = "about 7% stamp duty and registration (it varies by state)";
+          const gap = Math.abs(vsCityPct) < 0.5 ? "in line with"
+            : `<strong>${Math.abs(vsCityPct).toFixed(1)}% ${vsCityPct > 0 ? "above" : "below"}</strong>`;
+          insightEl.innerHTML = quote
+            ? `💡 <strong>KYF Reality Check:</strong> With ${duty}, this quote costs you ${allIn} of usable space. Before those charges it is ${gap} the ${cityName} benchmark of ₹${formatNumber(carpetRate, 0)}. Location, builder and age of the building can explain a gap, so ask.`
+            : `💡 <strong>KYF Reality Check:</strong> At the ${cityName} benchmark, with ${duty}, usable space costs about ${allIn}. Type your builder's quoted rate to see how it compares.`;
         }
       }
 
@@ -109,6 +119,17 @@
         const paramCarpet = params.get("carpet");
         const paramLoading = params.get("loading");
         const paramTier = params.get("tier");
+
+        const quoteInput = document.getElementById("reCalcQuote");
+        const basisSelect = document.getElementById("reCalcBasis");
+        if (quoteInput) {
+          if (params.get("quote")) quoteInput.value = params.get("quote");
+          quoteInput.addEventListener("input", updateCalculator);
+        }
+        if (basisSelect) {
+          if (params.get("basis") === "carpet") basisSelect.value = "carpet";
+          basisSelect.addEventListener("change", updateCalculator);
+        }
 
         if (paramCity && cities[paramCity]) {
           activeCity = paramCity;

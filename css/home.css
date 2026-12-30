@@ -490,3 +490,5 @@ a.door-card:hover .door-arrow { transform: translateX(4px); }
 /* "Do not count my visits" switch in the Your data panel (js/kyf-counter.js) */
 .linkish { font: inherit; color: var(--teal); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .linkish:hover, .linkish:focus-visible { color: var(--ink); }
+
+.guides-link{text-align:center;margin:28px 0 0;font-weight:600}
