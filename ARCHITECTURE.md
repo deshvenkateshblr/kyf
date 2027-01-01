@@ -1,7 +1,7 @@
 # KYF (Know Your Finance) — Architecture & Contracts
 
 **Stack:** 100% Client-Side Vanilla HTML5, CSS3, ES6+ JS (Zero Server, GitHub Pages CDN).  
-**Persistence:** `js/vivid-vault.js` (generic Vividnova engine) + `js/kyf-vault.js` (KYF config: IndexedDB `KYF_PORTFOLIO_DB` + `localStorage` cache + `.kyf` file export/import).
+**Persistence:** `js/vivid-vault.js` (shared engine, copied from the `common` repo; do not edit here) + `js/kyf-vault.js` (KYF config: IndexedDB `KYF_PORTFOLIO_DB` + `localStorage` cache + `.kyf` file export/import).
 
 ---
 

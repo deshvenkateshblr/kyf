@@ -210,9 +210,12 @@ const tmp = path.join(root, "tests", ".tmp-v2.kyf");
 fs.writeFileSync(tmp, JSON.stringify(v2));
 await page.goto(portfolioUrl);
 await page.waitForSelector("#kyfFileInput", { state: "attached" });
+let asked = "";
+page.once("dialog", (d) => { asked = d.message(); d.accept(); });
 await page.setInputFiles("#kyfFileInput", tmp);
 await page.waitForTimeout(1200);
 fs.unlinkSync(tmp);
+check(/replaces your data/.test(asked), "Open asks before replacing data");
 await page.goto(portfolioUrl);
 await page.waitForSelector("#kpi-net-worth");
 await page.waitForTimeout(800);
@@ -228,7 +231,7 @@ check((await homeCard.count()) === 1, "legacy portfolio goal listed");
 await openRow(collegeCard);
 
 console.log("[6] Save writes ONE v3 goals list");
-const [download] = await Promise.all([page.waitForEvent("download"), page.click("#navSaveDataBtn")]);
+const [download] = await Promise.all([page.waitForEvent("download"), page.click("#navSaveDataBtn")]); // no name box: the opened file keeps its name
 const saved = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
 check(saved.version === "3.0.0", "file is stamped 3.0.0");
 check(Array.isArray(saved.data.goals) && saved.data.goals.length === 2 && saved.data.portfolioGoals === undefined, "one goals list, no portfolioGoals");

@@ -54,7 +54,7 @@ ok(!h.some((x) => /secretfund|987654/i.test(decodeURIComponent(x))), "no holding
 h = await run(ON, "index.html", async (p) => { await p.evaluate(() => window.KYF_COUNT("Bad Name!! with ₹ 5,00,000 amount")); });
 ok(!h.some((x) => /%20|%E2|5%2C00/.test(x.split("&t=")[0].split("p=")[1] || "")), "event names are cleaned to plain lowercase words");
 
-h = await run(ON, "portfolio.html", async (p) => { await p.evaluate(() => document.getElementById("navSaveDataBtn").click()); });
+h = await run(ON, "portfolio.html", async (p) => { await p.evaluate(() => document.getElementById("navSaveDataBtn").click()); await p.click("#vault-name button[type=submit]"); });
 ok(h.some((x) => x.includes("event%2Ffile%2Fsave")), "saving the .kyf file is counted (file/save)");
 
 const sections = fs.readdirSync(root).filter((f) => f.endsWith(".html"));

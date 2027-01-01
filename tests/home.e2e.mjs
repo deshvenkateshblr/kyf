@@ -64,7 +64,7 @@ ok(errs.length === 0, "no page errors: " + errs.join("|"));
   const perrs = []; p.on("pageerror", e => perrs.push(e.message));
   await p.goto(base + "/index.html");
   await p.evaluate(() => localStorage.setItem("kyf_user_goals", JSON.stringify([{ id: "g1", name: "Car", targetAmount: 500000, years: 3 }, { id: "g2", name: "Trip", targetAmount: 100000, years: 1 }])));
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.click("#navSaveDataBtn")]);
+  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.click("#navSaveDataBtn").then(() => p.click("#vault-name button[type=submit]"))]);
   const file = await dl.path();
   ok(/\.kyf$/.test(dl.suggestedFilename()), "Save on home downloads a .kyf file: " + dl.suggestedFilename());
   await p.evaluate(() => { localStorage.clear(); });

@@ -1,6 +1,6 @@
 /**
  * KYF Family Portfolio Tracker — Data & Vault Lifecycle (`js/portfolio-data.js`)
- * Version: v1.40.0
+ * Version: v1.41.0
  * Unified with KYF App-Level .kyf Vault Format (cadence + portfolio + goals)
  */
 
@@ -46,6 +46,7 @@ window.KYF_PORTFOLIO_DATA = (() => {
       await window.KYF_VAULT.setSection("portfolio", [], { markDirty: false });
       await window.KYF_VAULT.setSection("goals", [], { markDirty: false });
       await window.KYF_VAULT.setSection("members", [], { markDirty: false });
+      window.KYF_VAULT.chosenName = null; // data cleared: ask for the file name again
     }
     return true;
   }
@@ -54,50 +55,6 @@ window.KYF_PORTFOLIO_DATA = (() => {
   // App-Level Unified .kyf Vault Import / Export (Cadence + Portfolio + Goals + Members)
   // Routed through shared js/kyf-vault.js
   // ==========================================================================
-  function exportAppData(holdings, goals, members) {
-    if (window.KYF_VAULT) {
-      return window.KYF_VAULT.save({
-        portfolio: holdings,
-        goals: goals,
-        members: members
-      });
-    }
-
-    let cadenceData = null;
-    try {
-      const rawCadence = localStorage.getItem(CADENCE_STORAGE_KEY);
-      if (rawCadence) cadenceData = JSON.parse(rawCadence);
-    } catch {}
-
-    const payload = {
-      app: "Know Your Finance",
-      version: "2.0.0",
-      fileType: "kyf-vault",
-      encrypted: false,
-      savedAt: new Date().toISOString(),
-      data: {
-        cadence: cadenceData || [],
-        portfolio: holdings,
-        goals: goals || [],
-        members: members || []
-      }
-    };
-    const jsonStr = JSON.stringify(payload, null, 2);
-    const blob = new Blob([jsonStr], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const dateStr = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `my-kyf-data-${dateStr}.kyf`;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 200);
-    return a.download;
-  }
-
   function parseAndExtractKyfData(text) {
     if (window.KYF_VAULT && typeof window.KYF_VAULT.parseAndExtractKyfData === "function") {
       return window.KYF_VAULT.parseAndExtractKyfData(text);
@@ -149,7 +106,6 @@ window.KYF_PORTFOLIO_DATA = (() => {
     loadMembersFromDB,
     saveMembersToDB,
     clearDatabase,
-    exportAppData,
     parseAndExtractKyfData
   };
 })();

@@ -269,6 +269,7 @@ try {
 
   // 009: opening a file whose portfolio is empty clears the screen
   check((await qa.locator(".btn-edit-leaf").count()) === 3, "three holdings on screen before opening the file");
+  qa.once("dialog", (d) => d.accept()); // Open asks before replacing
   await qa.setInputFiles("#kyfFileInput", { name: "empty.kyf", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ portfolio: [], members: [{ name: "Self", role: "Self" }] })) });
   await qa.waitForSelector("#empty-omni-search-input", { timeout: 8000 });
   check((await qa.locator(".btn-edit-leaf").count()) === 0, "KYF-QA-009: a .kyf with an empty portfolio clears the holdings");

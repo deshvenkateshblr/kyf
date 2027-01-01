@@ -89,3 +89,14 @@ body.has-kyf-footer {
   .kyf-footer { position: static; }
   body.has-kyf-footer { padding-bottom: 0; }
 }
+
+/* Save and Open messages (from the shared vault): readable and fully on screen on a phone */
+#vivid-vault-toast {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  border-radius: 14px !important;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

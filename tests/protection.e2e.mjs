@@ -113,6 +113,7 @@ await L.context().close();
 // ---------- a saved file carries policies ----------
 const dl = p.waitForEvent("download", { timeout: 8000 }).catch(() => null);
 await p.click("#navSaveDataBtn");
+await p.click("#vault-name button[type=submit]");
 const d = await dl; let saved = null;
 if (d) { const f2 = path.join(os.tmpdir(), "kyf-pol-" + Date.now() + ".kyf"); await d.saveAs(f2); saved = JSON.parse(fs.readFileSync(f2, "utf8")); fs.unlinkSync(f2); }
 ok(saved && Array.isArray(saved.data.policies) && saved.data.policies.length === 1, "Save writes policies into the .kyf file");

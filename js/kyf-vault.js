@@ -1,6 +1,6 @@
 /**
  * KYF Vault Configuration (`js/kyf-vault.js`)
- * Version: v1.40.0
+ * Version: v1.41.0
  * Requires: js/vivid-vault.js
  */
 (function (global) {
@@ -80,13 +80,43 @@
     };
   }
 
+  // Only KYF files (or older ones holding KYF data) may be opened
+  function readKyfFile(parsed) {
+    const out = normalizeKyfPayload(parsed);
+    const known = ["cadence", "portfolio", "goals", "members", "policies"];
+    const type = parsed && parsed.fileType;
+    if (!out || (type ? type !== "kyf-vault" : !known.some((k) => Array.isArray(out.data[k])))) {
+      throw new Error("This is not a KYF file, so nothing was changed.");
+    }
+    return out;
+  }
+
+  // Is there anything of the person's in this browser?
+  async function hasData() {
+    for (const name of KYF_VAULT.sections.keys()) {
+      let value = await KYF_VAULT.getSection(name);
+      // Portfolio creates "Self" by itself on a first visit: that is not the person's data
+      if (name === "members" && Array.isArray(value)) value = value.filter((m) => !(m && m.id === "mem_self" && m.name === "Self"));
+      if (Array.isArray(value) && value.length) return true;
+    }
+    const settings = KYF_VAULT.getExtraData().settings;
+    return !!(settings && Object.values(settings).some(Boolean));
+  }
+
+  const OLD_DEFAULT_NAME = "my-kyf-data"; // what files were called before names were asked
+
   const KYF_VAULT = new VividVault({
     appName: "Know Your Finance",
     appSlug: "kyf",
     fileExtension: ".kyf",
     fileType: "kyf-vault",
     version: "3.0.0",
-    defaultBaseName: "my-kyf-data",
+    defaultBaseName: "kyf",
+    askName: true,
+    onEvent: (name) => { if (global.KYF_COUNT) global.KYF_COUNT(name); },
+    beforeImport: async () =>
+      !(await hasData()) ||
+      global.confirm("Open this file? It replaces your data in this browser now. (Save first if you want to keep it.)"),
     extraStorageKey: "_kyf_vault_extra",
     unsavedKey: "kyf_unsaved_since_save",
     uiSelectors: {
@@ -96,8 +126,8 @@
       saveBtn: "navSaveDataBtn",
       saveBtnSecondary: "exportCadenceBtn"
     },
-    toastIds: ["toastNotification", "kyf-toast", "toastNotice", "shareToast"],
-    normalizePayload: normalizeKyfPayload
+    toastIds: [], // one message style on every page: the vault's own, styled in css/kyf-footer.css
+    normalizePayload: readKyfFile
   });
 
   // 1. Cadence
@@ -204,6 +234,19 @@
       return { holdings: [], goals: [], members: [], hasCadence: false };
     }
   };
+
+  // With nothing left here, the next Save may be for someone else: ask for the name again
+  const save = KYF_VAULT.save.bind(KYF_VAULT);
+  KYF_VAULT.save = async function (overrideData) {
+    if (!(await hasData())) KYF_VAULT.chosenName = null;
+    return save(overrideData);
+  };
+
+  // An old default file name is not a name the person chose
+  KYF_VAULT.registerPageHook({
+    pageName: "kyf-file-name",
+    onAfterOpen: () => { if (KYF_VAULT.chosenName === OLD_DEFAULT_NAME) KYF_VAULT.chosenName = null; }
+  });
 
   KYF_VAULT.bindPageUI = function (selectors = {}) {
     return KYF_VAULT.bindUI(selectors);

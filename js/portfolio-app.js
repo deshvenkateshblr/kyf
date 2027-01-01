@@ -1,6 +1,6 @@
 /**
  * KYF Family Portfolio Tracker — Application Controller (`js/portfolio-app.js`)
- * Version: v1.40.0
+ * Version: v1.41.0
  * Pure Vanilla ES6+ | Top-Level Family Scope Selector, View Tabs, Multi-Select Pill Strip,
  * Horizon Toggle (1M, 3M, 6M, 1Y), Goal Envelopes, Macro Inflation Compounding,
  * Virtual Lot Splitting, Mobile-Optimized Aligned TreeGrid
@@ -63,7 +63,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     thReturnHeader: document.getElementById("th-return-header"),
     // App-level Navigation Bar elements
     navOpenFileBtn: document.getElementById("navOpenFileBtn"),
-    navSaveBtn: document.getElementById("navSaveDataBtn"),
     kyfFileInput: document.getElementById("kyfFileInput"),
     toast: document.getElementById("kyf-toast"),
     pulseTicker: document.getElementById("pulse-ticker"),
@@ -3391,19 +3390,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // ==========================================================================
   // Action Handlers
   // ==========================================================================
-  function handleSaveAppData() {
-    if (window.KYF_VAULT) {
-      window.KYF_VAULT.save({
-        portfolio: rawHoldings,
-        goals: rawGoals,
-        members: rawMembers
-      });
-    } else {
-      const fileName = window.KYF_PORTFOLIO_DATA.exportAppData(rawHoldings, rawGoals, rawMembers);
-      showToast(`✓ Data saved & exported to ${fileName}`, "success");
-    }
-  }
-
   function handleResetSelections() {
     activeMemberScope = "ALL";
     selectedPills = "ALL";
@@ -3799,57 +3785,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         openBtnId: "navOpenFileBtn",
         saveBtnId: "navSaveDataBtn"
       });
-    } else {
-      if (els.navOpenFileBtn && els.kyfFileInput) {
-        els.navOpenFileBtn.addEventListener("click", () => {
-          els.kyfFileInput.click();
-        });
-      }
-
-      if (els.kyfFileInput) {
-        els.kyfFileInput.addEventListener("change", async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-
-          try {
-            const text = await file.text();
-            const result = window.KYF_PORTFOLIO_DATA.parseAndExtractKyfData(text);
-            if (result.holdings && result.holdings.length) {
-              userHoldings = result.holdings;
-              userGoals = result.goals || [];
-              localStorage.setItem("kyf_user_holdings", JSON.stringify(userHoldings));
-              localStorage.setItem("kyf_user_goals", JSON.stringify(userGoals));
-              rawHoldings = userHoldings;
-              rawGoals = userGoals;
-                await window.KYF_PORTFOLIO_DATA.saveHoldingsToDB(rawHoldings);
-              await window.KYF_PORTFOLIO_DATA.saveGoalsToDB(rawGoals);
-            } else if (result.goals && result.goals.length) {
-              userGoals = result.goals;
-              rawGoals = userGoals;
-              await window.KYF_PORTFOLIO_DATA.saveGoalsToDB(rawGoals);
-            }
-
-            if (result.members && result.members.length) {
-              userMembers = result.members;
-              rawMembers = userMembers;
-              localStorage.setItem("kyf_user_members", JSON.stringify(userMembers));
-              await window.KYF_PORTFOLIO_DATA.saveMembersToDB(userMembers);
-            }
-
-            handleResetSelections();
-            showToast(`✓ Loaded ${file.name} (${rawHoldings.length} holdings)`, "success");
-            renderApp();
-          } catch (err) {
-            alert("Error parsing .kyf file: " + err.message);
-          } finally {
-            els.kyfFileInput.value = "";
-          }
-        });
-      }
-
-      if (els.navSaveBtn) {
-        els.navSaveBtn.addEventListener("click", handleSaveAppData);
-      }
     }
 
     // 8. Context Filter Click Delegation (clicking 👤 Individual or Asset Class in any row)

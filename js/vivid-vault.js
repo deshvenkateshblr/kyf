@@ -1,13 +1,23 @@
 /**
- * Vividnova Vault Core (`js/vivid-vault.js`)
- * Version: v1.40.0
- * ============================================================================
- * App-agnostic, zero-dependency client-side persistence & file vault engine.
- * Drop-in shared module for KYF, KYT, KYH, and all Vividnova web apps.
- * ============================================================================
+ * Vividnova Vault: the shared Save and Open engine for all vividnova.com apps.
+ * Version: 2.4.0
+ * Edit this file only in the `common` repo (vault/), never in an app's copy.
+ * Rules it follows: DESIGN-STANDARD.md, section 7.
  */
 (function (global) {
   "use strict";
+
+  const LINK_LIFE_MS = 10 * 60 * 1000;   // iPhone fetches the file after the tap; revoking early shows "Failed"
+
+  const ua = () => (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  // includes an iPad that asks for the desktop site
+  const isApple = () => /iPhone|iPad|iPod/i.test(ua()) ||
+    (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isPhone = () => isApple() || /Android/i.test(ua());
+  const isHomeScreenApp = () => {
+    try { return !!navigator.standalone || !!(global.matchMedia && global.matchMedia("(display-mode: standalone)").matches); }
+    catch (e) { return false; }
+  };
 
   class VividVault {
     constructor(options = {}) {
@@ -37,6 +47,16 @@
         ? options.toastIds
         : ["toastNotification", `${this.appSlug}-toast`, "toastNotice", "shareToast"];
       this.customToast = typeof options.showToast === "function" ? options.showToast : null;
+      // onEvent("file/save" | "file/open"): the app's anonymous tap counter.
+      this.onEvent = typeof options.onEvent === "function" ? options.onEvent : null;
+      // beforeImport(payload, fileName): return false to leave what is here untouched (ask, merge or save first).
+      this.beforeImport = typeof options.beforeImport === "function" ? options.beforeImport : null;
+      // keepUnknown: false for apps that must not keep a file's extra fields in localStorage.
+      this.keepUnknown = options.keepUnknown !== false;
+      this.onError = typeof options.onError === "function" ? options.onError : null;
+      // askName: the first Save asks for a name; later saves in this tab reuse it.
+      this.askName = !!options.askName;
+      this.nameKey = `_${this.appSlug}_file_name`;
       this.normalizePayload = typeof options.normalizePayload === "function" ? options.normalizePayload : null;
 
       this.sections = new Map();
@@ -207,32 +227,152 @@
       };
     }
 
-    async exportFile(customFileName = null, overrideData = {}) {
+    _count(name) {
+      try { if (this.onEvent) this.onEvent(name); } catch (e) { /* counting must never break Save or Open */ }
+    }
+
+    /** The chosen name: "" for none, null if not asked yet. Kept for this tab only. */
+    get chosenName() {
+      try { return sessionStorage.getItem(this.nameKey); } catch (e) { return this._name ?? null; }
+    }
+
+    set chosenName(value) {
+      this._name = value === null ? null : this._cleanName(value);
+      try {
+        if (this._name === null) sessionStorage.removeItem(this.nameKey);
+        else sessionStorage.setItem(this.nameKey, this._name);
+      } catch (e) { /* storage unavailable */ }
+    }
+
+    _cleanName(value) {
+      return String(value).replace(/[^\p{L}\p{M}\p{N} _-]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
+    }
+
+    _fileNameFor(name) {
+      const date = new Date().toISOString().slice(0, 10);
+      // the extension already says which app it is, so the app name is used only when there is no other
+      return `${name || this.defaultBaseName}-${date}${this.fileExtension}`;
+    }
+
+    /** Take the name from an opened file, so the next Save keeps it. */
+    _adoptName(fileName) {
+      let name = String(fileName || "").replace(/\.[^.]*$/, "").replace(/\s*\(\d+\)$/, "").replace(/-?\d{4}-\d\d-\d\d$/, "");
+      if (name === this.defaultBaseName) name = "";
+      this.chosenName = name || null;
+    }
+
+    /** A small sheet asking for the name. Resolves to the text (may be empty), or null if cancelled. */
+    promptName(current = "") {
+      return new Promise((resolve) => {
+        const box = document.createElement("div");
+        box.id = "vault-name";
+        box.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(24,38,32,.45);display:flex;align-items:flex-end;justify-content:center";
+        const pill = "border-radius:999px;padding:12px 22px;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;";
+        box.innerHTML = `<form role="dialog" aria-modal="true" aria-label="Name your file" style="background:#fff;color:#182620;width:100%;max-width:440px;box-sizing:border-box;border-radius:18px 18px 0 0;padding:20px 18px calc(52px + env(safe-area-inset-bottom));font-family:system-ui,sans-serif">
+          <div style="font:400 20px Georgia,serif;margin-bottom:4px">Name your file</div>
+          <div style="font-size:13px;color:#5a665e;margin-bottom:12px">For example, whose it is. You can leave it blank.</div>
+          <input maxlength="40" autocomplete="off" aria-label="Name" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #d7ddd2;border-radius:10px">
+          <div data-preview style="font-size:13px;color:#5a665e;margin:8px 0 16px;overflow-wrap:anywhere"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" data-cancel style="${pill}background:#fff;color:#182620;border:1px solid #d7ddd2">Cancel</button>
+            <button type="submit" style="${pill}background:#182620;color:#fff;border:0">Save</button>
+          </div></form>`;
+        const input = box.querySelector("input");
+        const preview = () => { box.querySelector("[data-preview]").textContent = "File: " + this._fileNameFor(this._cleanName(input.value)); };
+        const done = (value) => { box.remove(); document.removeEventListener("keydown", onKey); resolve(value); };
+        const onKey = (e) => { if (e.key === "Escape") done(null); };
+        input.value = current;
+        input.addEventListener("input", preview);
+        box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); done(input.value); });
+        box.querySelector("[data-cancel]").addEventListener("click", () => done(null));
+        box.addEventListener("click", (e) => { if (e.target === box) done(null); });
+        document.addEventListener("keydown", onKey);
+        preview();
+        document.body.appendChild(box);
+        input.focus();
+      });
+    }
+
+    async _buildFile(customFileName, overrideData) {
       const payload = await this.createPayload(overrideData);
-      const jsonStr = JSON.stringify(payload, null, 2);
-
-      const dateStr = new Date().toISOString().slice(0, 10);
-      let fileName = customFileName || `${this.defaultBaseName}-${dateStr}${this.fileExtension}`;
+      const text = JSON.stringify(payload, null, 2);
+      let fileName = customFileName || this._fileNameFor(this.askName ? this.chosenName : "");
       if (!fileName.endsWith(this.fileExtension)) fileName += this.fileExtension;
+      return { text, fileName };
+    }
 
-      const blob = new Blob([jsonStr], { type: this.mimeType });
+    _download(text, fileName) {
+      // on phones a generic type keeps the extension (iOS would otherwise rename .kyf to .json)
+      const blob = new Blob([text], { type: isPhone() ? "application/octet-stream" : this.mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = fileName;
       document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      const timer = setTimeout(() => URL.revokeObjectURL(url), LINK_LIFE_MS);
+      if (timer && typeof timer.unref === "function") timer.unref();   // lets Node tests exit
+    }
 
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 250);
+    /** "shared", "cancelled", or "unavailable" (this device cannot share a file). */
+    async _share(text, fileName) {
+      if (typeof navigator === "undefined" || !navigator.share || typeof File !== "function") return "unavailable";
+      try {
+        const file = new File([text], fileName, { type: "application/octet-stream" });
+        if (navigator.canShare && !navigator.canShare({ files: [file] })) return "unavailable";
+        await navigator.share({ files: [file], title: fileName });
+        return "shared";
+      } catch (e) {
+        return e && e.name === "AbortError" ? "cancelled" : "unavailable";
+      }
+    }
 
+    _saved(fileName, message) {
       this.lastFileName = fileName;
       this.markClean();
-      try { if (window.KYF_COUNT) window.KYF_COUNT("file/save"); } catch (e) { /* anonymous tap count, see js/kyf-counter.js */ }
-      this.showToast(`✓ Data saved & exported to ${fileName}`, "success");
+      this._count("file/save");
+      this.showToast(message, "success");
       return fileName;
+    }
+
+    /**
+     * Save: a direct download on every device. The one exception is an iPhone home screen app,
+     * where a download has nowhere clear to go. Resolves to the file name, or null if not saved.
+     */
+    async exportFile(customFileName = null, overrideData = {}) {
+      if (this.askName && !customFileName && this.chosenName === null) {
+        if (document.getElementById("vault-name")) return null;   // already asking
+        const value = await this.promptName();
+        if (value === null) return null;
+        this.chosenName = value;
+      }
+      const { text, fileName } = await this._buildFile(customFileName, overrideData);
+      if (isApple() && isHomeScreenApp()) {
+        const outcome = await this._share(text, fileName);
+        if (outcome === "cancelled") {
+          this.showToast("Not saved. Tap Save again and choose Save to Files.", "info");
+          return null;
+        }
+        if (outcome === "shared") return this._saved(fileName, `✓ Saved ${fileName}. Keep it private.`);
+      }
+      this._download(text, fileName);
+      // Safari asks before downloading, and the page cannot tell what was answered: do not claim "Saved".
+      return this._saved(fileName, isApple() ? `Tap Download to keep ${fileName}. Keep it private.`
+        : `✓ Saved ${fileName}${isPhone() ? " to your downloads" : ""}. Keep it private.`);
+    }
+
+    /** True when the app may offer "Send it elsewhere" as a second choice. */
+    canSendElsewhere() {
+      return isPhone() && typeof navigator !== "undefined" && !!navigator.share;
+    }
+
+    async sendElsewhere(overrideData = {}) {
+      const { text, fileName } = await this._buildFile(null, overrideData);
+      const outcome = await this._share(text, fileName);
+      if (outcome === "shared") return this._saved(fileName, `✓ Sent ${fileName}. Keep it private.`);
+      if (outcome === "unavailable") this.showToast("This device cannot send the file. Use Save instead.", "info");
+      return null;
     }
 
     async save(overrideData = {}) {
@@ -303,7 +443,7 @@
         }
       }
 
-      if (Object.keys(extraToPreserve).length > 0) this.mergeExtraData(extraToPreserve);
+      if (this.keepUnknown && Object.keys(extraToPreserve).length > 0) this.mergeExtraData(extraToPreserve);
       if (sourceFileName) this.lastFileName = sourceFileName;
 
       const summaryStr = summaries.length > 0 ? summaries.join(", ") : "data loaded";
@@ -330,12 +470,15 @@
       if (!file) return;
       try {
         const { payload, sourceFileName } = await this.parseFile(file);
+        if (this.beforeImport && (await this.beforeImport(payload, sourceFileName)) === false) return null;
+        if (this.askName) this._adoptName(sourceFileName);
         const result = await this.importPayload(payload, sourceFileName);
-        try { if (window.KYF_COUNT) window.KYF_COUNT("file/open"); } catch (e) { /* anonymous tap count, see js/kyf-counter.js */ }
+        this._count("file/open");
         return result;
       } catch (err) {
         console.error("[VividVault] Open file error:", err);
-        alert("Error loading file: " + err.message);
+        if (this.onError) this.onError(err);
+        else alert("Error loading file: " + err.message);
         throw err;
       }
     }
@@ -356,6 +499,9 @@
       const openBtnSec = resolveEl(selectors.openBtnSecondary || selectors.openBtnSecondaryId || s.openBtnSecondary);
       const saveBtn = resolveEl(selectors.saveBtn || selectors.saveBtnId || s.saveBtn);
       const saveBtnSec = resolveEl(selectors.saveBtnSecondary || selectors.saveBtnSecondaryId || s.saveBtnSecondary);
+
+      // iPhone greys out files with an extension it does not know, so phones get no filter.
+      if (fileInput && isPhone() && typeof fileInput.removeAttribute === "function") fileInput.removeAttribute("accept");
 
       if (openBtn && fileInput && !this._boundElements.has(openBtn)) {
         openBtn.addEventListener("click", () => fileInput.click());

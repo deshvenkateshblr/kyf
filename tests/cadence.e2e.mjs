@@ -284,6 +284,7 @@ const S = await fresh();
 await S.fill("#qaTitle", "Backup my file"); await S.click("#quickAddForm .btn-primary");
 const dl = S.waitForEvent("download", { timeout: 8000 }).catch(() => null);
 await S.click("#navSaveDataBtn");
+await S.click("#vault-name button[type=submit]");
 const d = await dl;
 let saved = null;
 if (d) { const f = path.join(os.tmpdir(), "kyf-cad-" + Date.now() + ".kyf"); await d.saveAs(f); saved = JSON.parse(fs.readFileSync(f, "utf8")); fs.unlinkSync(f); }
