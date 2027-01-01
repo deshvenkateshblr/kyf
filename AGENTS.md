@@ -1,7 +1,7 @@
 # KYF: Know Your Finance
 
 Brings a family's goals, investments, loans and policies into one private file. It is education, not investment, tax or legal advice.
-Static HTML, CSS and JavaScript. No framework, no server, no sign-up. Live at https://vividnova.com/
+Static HTML, CSS and JavaScript. No framework, no server, no sign-up. Live at https://vividnova.com/kyf/
 
 ## Before you change anything
 - Read ARCHITECTURE.md. Look and behaviour rules shared by all apps are in DESIGN-STANDARD.md (in the `common` repo).
