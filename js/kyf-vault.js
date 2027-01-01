@@ -248,6 +248,28 @@
     onAfterOpen: () => { if (KYF_VAULT.chosenName === OLD_DEFAULT_NAME) KYF_VAULT.chosenName = null; }
   });
 
+  // Start over: leave no KYF data in this browser. The site is shared with other apps, so only
+  // KYF's own keys go (never storage.clear()). The owner's "don't count my visits" choice stays.
+  KYF_VAULT.startOver = async function () {
+    if (!global.confirm("Start over? This clears your KYF data saved in this browser. Files you have saved are not touched. (Save first if you want to keep it.)")) return;
+    for (const name of KYF_VAULT.sections.keys()) {
+      try { await KYF_VAULT.setSection(name, [], { markDirty: false }); } catch (e) { /* database is deleted below */ }
+    }
+    for (const kind of ["localStorage", "sessionStorage"]) {
+      try {
+        const store = global[kind];
+        Object.keys(store).filter((k) => /^_?kyf_/.test(k) && k !== "kyf_nocount").forEach((k) => store.removeItem(k));
+      } catch (e) { /* storage blocked: nothing kept there */ }
+    }
+    await new Promise((done) => {
+      try {
+        const req = global.indexedDB.deleteDatabase(KYF_DB_NAME);
+        req.onsuccess = req.onerror = req.onblocked = () => done();
+      } catch (e) { done(); }
+    });
+    global.location.href = "index.html";
+  };
+
   KYF_VAULT.bindPageUI = function (selectors = {}) {
     return KYF_VAULT.bindUI(selectors);
   };

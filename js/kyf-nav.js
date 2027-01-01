@@ -161,7 +161,7 @@
       a.appendChild(text);
       panel.appendChild(a);
     });
-    // Phones hide the header's Open button, so offer it here (same handler, no duplicate logic)
+    // Small phones also get Open in the menu (same handler, no duplicate logic)
     var openBtn = document.getElementById("navOpenFileBtn");
     if (openBtn) {
       var file = el("a", "kyf-menu-item kyf-menu-file");

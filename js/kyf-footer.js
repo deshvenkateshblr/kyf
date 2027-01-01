@@ -82,6 +82,14 @@
     btn.addEventListener("click", function () { refreshApp(btn); });
     meta.appendChild(ver);
     meta.appendChild(btn);
+    if (window.KYF_VAULT) {
+      var over = document.createElement("a");
+      over.href = "#";
+      over.id = "kyf-start-over";
+      over.textContent = "Start over";
+      over.addEventListener("click", function (e) { e.preventDefault(); window.KYF_VAULT.startOver(); });
+      meta.appendChild(over);
+    }
 
     bar.appendChild(msg);
     bar.appendChild(meta);

@@ -20,8 +20,8 @@ window.KYF_CURRICULUM = {
           body: "Unlike shopping sites that drop cookies to follow you around with ads, your workspace is locked to this page. Google, social media apps, and other tabs cannot read it."
         },
         {
-          title: "3. One-Click Wipe Anytime",
-          body: "Tap '🧹 Wipe My Vault' in the top bar anytime to reset everything to zero in 5 milliseconds, or export a backup file to your computer."
+          title: "3. Start Over Anytime",
+          body: "Tap 'Start over' at the bottom of a page to clear what KYF keeps in this browser. Tap Save first if you want a file of your own to keep."
         }
       ]
     }

@@ -94,6 +94,27 @@ for (const url of ["index.html", "portfolio.html", "goals.html", "cadence.html",
   await ctx.close();
 }
 
+// Start over: asks first, clears KYF only, and Open is in the phone's top bar
+for (const width of [320, 390]) {
+  const { page, ctx } = await phone("goals.html");
+  await page.setViewportSize({ width, height: 780 });
+  ok(await page.locator("#navOpenFileBtn").isVisible() && await page.locator("#navSaveDataBtn").isVisible(), width + ": Open and Save in the top bar");
+  ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, width + ": nothing spills sideways");
+  await open(page, "Ravi-2026-05-05.kyf", file("Mine"));
+  await page.evaluate(() => { localStorage.setItem("kyh_state", "health"); localStorage.setItem("kyf_nocount", "1"); localStorage.setItem("kyf_learn_tips", "off"); });
+  page.answer = false;
+  await page.click("#kyf-start-over"); await wait(page);
+  ok((await goals(page)).join() === "Mine", "No keeps the data");
+  page.answer = true;
+  await page.click("#kyf-start-over"); await page.waitForURL("**/index.html"); await wait(page);
+  ok((await goals(page)).length === 0, "data is gone, also from the database");
+  const left = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
+  ok(left.local.includes("kyh_state") && left.local.includes("kyf_nocount"), "other apps' data and the no-count choice stay");
+  ok(!left.local.includes("kyf_learn_tips") && !left.local.includes("kyf_user_goals") && !left.session.includes("_kyf_file_name"), "KYF keys are gone: " + JSON.stringify(left));
+  ok(page.errs.length === 0, "no page errors " + page.errs);
+  await ctx.close();
+}
+
 // Oldest form of file: a bare list
 {
   const { page, ctx } = await phone("goals.html");
