@@ -161,18 +161,18 @@
       a.appendChild(text);
       panel.appendChild(a);
     });
-    // Small phones also get Open in the menu (same handler, no duplicate logic)
-    var openBtn = document.getElementById("navOpenFileBtn");
-    if (openBtn) {
-      var file = el("a", "kyf-menu-item kyf-menu-file");
-      file.href = "#";
-      file.appendChild(el("span", "kyf-menu-icon", "📂"));
-      var ft = el("span", "kyf-menu-text");
-      ft.appendChild(el("span", "kyf-menu-label", "Open a saved file"));
-      ft.appendChild(el("span", "kyf-menu-desc", "Load your .kyf data"));
-      file.appendChild(ft);
-      file.addEventListener("click", function (e) { e.preventDefault(); openBtn.click(); });
-      panel.appendChild(file);
+    // Open is in the top bar at every width; Start over is listed here as well as in the footer
+    if (window.KYF_VAULT) {
+      var over = el("a", "kyf-menu-item kyf-menu-file");
+      over.href = "#";
+      over.id = "kyfMenuStartOver";
+      over.appendChild(el("span", "kyf-menu-icon", "\uD83E\uDDF9"));
+      var ot = el("span", "kyf-menu-text");
+      ot.appendChild(el("span", "kyf-menu-label", "Start over"));
+      ot.appendChild(el("span", "kyf-menu-desc", "Clear your data from this browser"));
+      over.appendChild(ot);
+      over.addEventListener("click", function (e) { e.preventDefault(); window.KYF_VAULT.startOver(); });
+      panel.appendChild(over);
     }
     header.appendChild(panel);
 

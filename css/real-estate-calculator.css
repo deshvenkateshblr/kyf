@@ -422,3 +422,5 @@ th.th-right { text-align: right; }
 .re-two-col { margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px; }
 .text-amber-deep { color:#82470e; }
 .text-rose { color:var(--rose); }
+
+    @media (max-width: 600px) { .hero-badge { white-space: normal; max-width: 100%; } }

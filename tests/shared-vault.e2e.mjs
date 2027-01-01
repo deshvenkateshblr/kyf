@@ -115,6 +115,26 @@ for (const width of [320, 390]) {
   await ctx.close();
 }
 
+// Narrow and short iPhone screens: the home page fits, the menu reaches Start over, the name box is on screen
+{
+  const { page, ctx } = await phone("index.html");
+  await page.setViewportSize({ width: 320, height: 520 }); await wait(page);
+  const right = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".hero-art, .hero h1, .file-pill")].map((e) => e.getBoundingClientRect().right)));
+  ok(right <= 320, "home hero fits at 320px: " + right);
+  await page.click("#kyfMenuBtn");
+  await page.locator("#kyfMenuStartOver").scrollIntoViewIfNeeded();
+  const box = await page.locator("#kyfMenuStartOver").boundingBox();
+  ok(box && box.y >= 0 && box.y + box.height <= 520, "Start over in the menu can be reached: " + JSON.stringify(box));
+  page.asked = []; page.answer = false;
+  await page.click("#kyfMenuStartOver"); await wait(page);
+  ok(page.asked.length === 1 && page.asked[0].startsWith("Start over?"), "menu Start over asks first");
+  await page.click("#kyfMenuBtn");
+  await save(page);
+  const btn = await page.locator("#vault-name button[type=submit]").boundingBox();
+  ok(btn && btn.y + btn.height < 360, "name box buttons sit in the top part of the screen: " + JSON.stringify(btn));
+  await ctx.close();
+}
+
 // Oldest form of file: a bare list
 {
   const { page, ctx } = await phone("goals.html");

@@ -1,5 +1,10 @@
 # Handoff
 
+## 1.41.1: large text on iPhone
+- Home page no longer runs off the side on narrow layouts. The menu scrolls and lists Start over.
+- The name box sits at the top of the screen (KYF styling in `css/kyf-footer.css`; better moved into the shared vault in `common`).
+- Left to do: check on the iPhone with large text.
+
 ## 1.41.0: Save and Open on the shared vault (2.4.0)
 - `js/vivid-vault.js` is now a copy from `common` (`common.lock.json` records it).
 - First Save asks for a name. It is forgotten when nothing of the person's is left in the browser.

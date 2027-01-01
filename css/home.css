@@ -492,3 +492,10 @@ a.door-card:hover .door-arrow { transform: translateX(4px); }
 .linkish:hover, .linkish:focus-visible { color: var(--ink); }
 
 .guides-link{text-align:center;margin:28px 0 0;font-weight:600}
+
+/* Narrow phones and large text: nothing may widen the column and push the words off screen */
+.hero-grid > * { min-width: 0; }
+@media (max-width: 600px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .file-pill { width: auto; white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center; }
+}

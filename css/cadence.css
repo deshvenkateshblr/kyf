@@ -1,4 +1,4 @@
-/* KYF Money Discipline (Cadence) — Version: v1.41.0 */
+/* KYF Money Discipline (Cadence) — Version: v1.41.1 */
 :root {
   --ink: #182620;
   --ink-soft: #3d4a44;
@@ -248,3 +248,7 @@ footer { margin-top: 56px; padding: 24px 0; border-top: 1px solid var(--line); f
 .idea-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .todo-goal { font-size: 12px; color: var(--teal-deep); margin-top: 3px; }
+
+/* Large text: the task box takes its own line instead of widening the page */
+.qa-input { min-width: 0; }
+@media (max-width: 680px) { .qa-input { flex-basis: 100%; } }

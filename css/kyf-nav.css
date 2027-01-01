@@ -51,7 +51,6 @@
   .nav-links .nav-btn.primary { padding: 8px 12px !important; font-size: 11px !important; }
 }
 .kyf-menu-file { margin-top: 6px; border-top: 2px solid var(--line, #d7ddd2) !important; }
-@media (min-width: 561px) { .kyf-menu-file { display: none; } }
 
 /* One look for the top bar on every page */
 @media (min-width: 821px) {
@@ -85,3 +84,11 @@
 
 /* One nav surface everywhere (pages used slightly different translucency) */
 .nav { background: rgba(238, 241, 234, .92); }
+
+/* Large text or a short screen: the menu scrolls, so the last item can always be reached */
+.kyf-menu-panel { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+.kyf-menu-item { flex-shrink: 0; }
+@media (max-width: 340px) {
+  .nav .nav-links { gap: 6px !important; }
+  .nav .nav-links .nav-btn { padding: 7px 9px; }
+}
