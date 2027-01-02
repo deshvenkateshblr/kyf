@@ -18,6 +18,7 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
 const errors = [];
 async function phone(url) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, acceptDownloads: true });
+  await ctx.addInitScript(() => { window.LITMUS_SHARE_URL = ""; });   // never call the live worker
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("dialog", (d) => d.accept());

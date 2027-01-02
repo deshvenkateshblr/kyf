@@ -1,5 +1,8 @@
 # Handoff
 
+## 1.44.1: short links switched on
+- `SHARE_URL` points to https://litmus-share.deshvenkatesh.workers.dev. Not yet verified against the live worker: Copy message on the advisor page, then open the link.
+
 ## 1.44.0: Litmus short links and instructions
 - Copy message and Send file now carry instructions. Opening a Litmus link shows Add and Skip.
 - Short links need the `litmus-share` worker: deploy it (`cloudflare-worker/README.md`), then set `SHARE_URL` in `js/kyf-litmus-share.js`. Until then the message still carries the long code.

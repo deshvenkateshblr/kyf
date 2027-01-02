@@ -5,10 +5,10 @@
 (function (global) {
   "use strict";
 
-  const SHARE_URL = "";   // address of the litmus-share worker; empty = send the long message instead
+  const SHARE_URL = "https://litmus-share.deshvenkatesh.workers.dev";   // empty = send the long message instead
   const LINK = /#s=([0-9a-z]{10})\.([A-Za-z0-9_-]{22})/;
 
-  const base = () => (global.LITMUS_SHARE_URL || SHARE_URL).replace(/\/$/, "");
+  const base = () => (global.LITMUS_SHARE_URL ?? SHARE_URL).replace(/\/$/, "");
   const encode = (bytes) => global.btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const decode = (text) => Uint8Array.from(global.atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
