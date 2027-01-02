@@ -1,4 +1,4 @@
-/* KYF visit counter (Version: v1.43.0): anonymous, cookie-free, and live only on vividnova.com.
+/* KYF visit counter (Version: v1.44.0): anonymous, cookie-free, and live only on vividnova.com.
 
    What it sends (to GoatCounter, a hosted counter that stores no personal data): the page name (never the part after # or ?),
    the page title, the site you came from (its address only) and, for a few taps, an event name such as "file/save".

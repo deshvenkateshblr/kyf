@@ -20,7 +20,7 @@ Static HTML, CSS and JavaScript. No framework, no server, no sign-up. Live at ht
     python3 ../common/tools/sync.py ../kyf               # refresh files shared from `common`
 
 ## Never, without the owner saying so
-- Send holdings, goals, amounts, files or typed text anywhere. The visit counter sends page names and tap names only.
+- Send holdings, goals, amounts, files or typed text anywhere. The visit counter sends page names and tap names only. The one exception, approved for Litmus: an advisor's Copy message stores their calls, encrypted on the phone, in `cloudflare-worker/litmus-share.js` for 7 days.
 - Break opening of older `.kyf` files.
 - Change Save or Open without following section 7 of DESIGN-STANDARD.md.
 

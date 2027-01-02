@@ -1,5 +1,10 @@
 # Handoff
 
+## 1.44.0: Litmus short links and instructions
+- Copy message and Send file now carry instructions. Opening a Litmus link shows Add and Skip.
+- Short links need the `litmus-share` worker: deploy it (`cloudflare-worker/README.md`), then set `SHARE_URL` in `js/kyf-litmus-share.js`. Until then the message still carries the long code.
+- To test on iPhone after that: Copy message, tap the link, Paste calls in the home screen app, and Send file (does WhatsApp keep the text?).
+
 ## 1.43.0: Litmus copy and paste
 - The advisor page has Copy message; the Litmus page has Paste calls (with a box to paste into if the phone does not allow reading the clipboard). File route unchanged.
 - The message carries all calls on the advisor page, so it grows over time. Copying fixes those calls, as saving does.

@@ -35,7 +35,10 @@
 
   let action = "buy";
   let picked = null;
-  let message = "";   // built ahead of the tap: iPhone only lets a tap copy at once
+  const Share = global.KYF_LITMUS_SHARE;
+  // Built ahead of the tap: iPhone only lets a tap copy or share at once
+  let ready = null;   // { advisor, count, payload, file }
+  let linked = { key: "", message: "" };   // reused so copying again does not upload again
 
   async function lockAll() {
     const calls = await vault.getSection("calls");
@@ -173,20 +176,58 @@
     return form;
   }
 
-  async function copyMessage() {
-    const text = message;
+  /** Resolves to the message to paste: a short link, or the long form while there is no link service. */
+  async function makeMessage({ advisor, count, payload }) {
+    if (!Share.ready()) return L.toMessage(advisor, payload.data.calls, payload.data.updates);
+    const key = JSON.stringify(payload);
+    if (linked.key !== key) linked = { key, message: L.linkMessage(advisor, count, await Share.createLink(payload, L.PAGE)) };
+    return linked.message;
+  }
+
+  function showText(message) {
     const box = $("copyBox");
-    box.hidden = true;
+    box.value = message;
+    box.hidden = false;
+    box.select();
+  }
+
+  async function copyMessage() {
+    if (!ready) return UI.toast("Enter your name first.");
+    $("copyBox").hidden = true;
+    const making = makeMessage(ready);
+    making.catch(() => {});   // handled below
     try {
-      await navigator.clipboard.writeText(text);
+      if (global.ClipboardItem && navigator.clipboard.write) {
+        // a promise inside the item keeps the tap valid while the link is being made
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": making.then((t) => new Blob([t], { type: "text/plain" })) })]);
+      } else {
+        await navigator.clipboard.writeText(await making);
+      }
       UI.toast("Copied. Paste it into WhatsApp.");
     } catch (e) {
-      box.value = text;
-      box.hidden = false;
-      box.select();
-      UI.toast("Select all the text below and copy it.");
+      try {
+        showText(await making);
+        UI.toast("Select all the text below and copy it.");
+      } catch (failed) {
+        return UI.toast("Could not make the link. Check your connection, or send the file.");
+      }
     }
     await lockAll();   // sent, so these calls are now fixed
+  }
+
+  /** Share the call file with its instructions. The instructions are copied too, in case the app drops them. */
+  async function sendFile() {
+    if (!ready) return UI.toast("Enter your name first.");
+    const note = L.fileMessage(ready.advisor, ready.count);
+    if (navigator.clipboard) navigator.clipboard.writeText(note).catch(() => {});
+    try {
+      if (!navigator.canShare || !navigator.canShare({ files: [ready.file] })) throw new Error("unavailable");
+      await navigator.share({ files: [ready.file], text: note });
+      UI.toast("If the instructions did not go with the file, paste them in the chat.");
+      await lockAll();
+    } catch (e) {
+      if (e.name !== "AbortError") UI.toast("This device cannot send the file. Use Save, then attach it.");
+    }
   }
 
   async function render() {
@@ -196,7 +237,15 @@
     $("count").textContent = calls.length === 1 ? "1 call in this file" : `${calls.length} calls in this file`;
     $("fileActions").hidden = !calls.length;
     const advisor = await vault.getSection("advisor");
-    message = calls.length && advisor.name ? L.toMessage(advisor, calls, updates) : "";
+    ready = null;
+    if (calls.length && advisor.name) {
+      const text = JSON.stringify(await vault.createPayload(), null, 2);
+      ready = {
+        advisor, count: calls.length, payload: L.packCalls(advisor, calls, updates),
+        file: new File([text], `litmus-calls-${L.today()}.litmus`, { type: "application/octet-stream" })
+      };
+    }
+    $("shareNote").hidden = !Share.ready();
     $("copyBox").hidden = $("copyBox").hidden || !calls.length;
     $("litmusShare").hidden = !vault.canSendElsewhere();
     const box = $("calls");
@@ -229,7 +278,7 @@
     $("callForm").addEventListener("submit", addCall);
     $("advisorName").addEventListener("change", saveAdvisor);
     $("litmusCopy").addEventListener("click", copyMessage);
-    $("litmusShare").addEventListener("click", () => vault.sendElsewhere());
+    $("litmusShare").addEventListener("click", sendFile);
     $("startOver").addEventListener("click", () => UI.startOver("litmus_adv_", vault.nameKey));
     $("date").value = L.today();
     vault.bindUI();

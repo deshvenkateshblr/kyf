@@ -6,6 +6,13 @@
   const UI = global.KYF_LITMUS_UI;
   const VividVault = global.VividVault;
   const $ = (id) => document.getElementById(id);
+  const Share = global.KYF_LITMUS_SHARE;
+
+  /** The calls in a pasted message: behind its link, or inside its code. */
+  const fromText = (text) => {
+    const link = Share.findLink(text);
+    return link ? Share.openLink(link) : Promise.resolve().then(() => L.fromMessage(text));
+  };
 
   const vault = new VividVault({
     appName: "Litmus", appSlug: "litmus", fileExtension: ".litmus", fileType: L.BOOK, version: "1",
@@ -79,6 +86,26 @@
     }
   }
 
+  let incoming = null;
+
+  /** A tapped link: show what it holds, and add nothing until asked. */
+  async function receiveLink() {
+    const link = Share.findLink(global.location.hash);
+    if (!link) return;
+    global.history.replaceState(null, "", global.location.pathname);
+    const status = $("status");
+    try {
+      incoming = L.readCallFile(await Share.openLink(link));
+      const { advisor, calls } = incoming.data;
+      $("incomingText").textContent = `${plural(calls.length, "call")} from ${advisor.name}. ${L.DISCLAIMER}`;
+      $("incoming").hidden = false;
+      status.textContent = "";
+    } catch (err) {
+      status.textContent = err.message;
+      status.className = "status error";
+    }
+  }
+
   function showPasteBox() {
     $("pasteForm").hidden = false;
     $("pasteBox").focus();
@@ -88,7 +115,7 @@
     let text = "";
     try { text = await navigator.clipboard.readText(); } catch (e) { /* not allowed: paste by hand */ }
     if (!text) return showPasteBox();
-    await addCalls(async () => L.fromMessage(text));
+    await addCalls(() => fromText(text));
     if ($("status").className.includes("error")) showPasteBox();
   }
 
@@ -96,7 +123,7 @@
     $("pasteCalls").addEventListener("click", pasteCalls);
     $("pasteForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      addCalls(async () => L.fromMessage($("pasteBox").value));
+      addCalls(() => fromText($("pasteBox").value));
     });
     $("addCalls").addEventListener("click", () => $("callFileInput").click());
     $("callFileInput").addEventListener("change", async (e) => {
@@ -105,6 +132,13 @@
       e.target.value = "";
     });
     $("startOver").addEventListener("click", () => UI.startOver("litmus_book_", vault.nameKey));
+    $("incomingAdd").addEventListener("click", async () => {
+      $("incoming").hidden = true;
+      await addCalls(async () => incoming);
+    });
+    $("incomingSkip").addEventListener("click", () => { $("incoming").hidden = true; });
+    global.addEventListener("hashchange", receiveLink);
+    receiveLink();
     vault.bindUI();
     render();
   }

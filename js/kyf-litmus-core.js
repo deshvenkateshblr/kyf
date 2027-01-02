@@ -157,18 +157,29 @@
   const slim = (o) => (Array.isArray(o) ? o.map(slim) : o && typeof o === "object"
     ? Object.fromEntries(Object.entries(o).filter(([, v]) => !blank(v)).map(([k, v]) => [k, slim(v)])) : o);
 
-  /** A readable message with the calls packed into one code at the end. */
+  const PAGE = "https://vividnova.com/kyf/litmus.html";
+  const packCalls = (advisor, calls, updates) => slim({ fileType: CALLS, data: { advisor, calls, updates } });
+  const header = (advisor, count) => [`Litmus: ${count} call${count === 1 ? "" : "s"} from ${advisor.name}`, DISCLAIMER, "", "What to do:"];
+
+  /** Short message with a link. */
+  const linkMessage = (advisor, count, url) => [...header(advisor, count),
+    "- Tap the link below, then tap Add.",
+    "- Use Litmus from your Home Screen? Copy this message, open Litmus and tap Paste calls.",
+    "The link works for 7 days.", "", url].join("\n");
+
+  /** Text to send along with a call file. */
+  const fileMessage = (advisor, count) => [...header(advisor, count),
+    "1. Tap the attached file, then Share and Save to Files.",
+    "2. Open " + PAGE,
+    "3. Tap Add from a file and pick it."].join("\n");
+
+  /** Long message carrying the calls themselves, used while there is no link service. */
   function toMessage(advisor, calls, updates) {
-    const json = JSON.stringify(slim({ fileType: CALLS, data: { advisor, calls, updates } }));
+    const json = JSON.stringify(packCalls(advisor, calls, updates));
     const code = global.btoa(Array.from(new TextEncoder().encode(json), (b) => String.fromCharCode(b)).join(""))
       .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    const lines = list(calls).map((c) => {
-      const v = currentView(c, updates);
-      const line = `${v.action.toUpperCase()} ${v.instrument.name} at ${v.currency === "USD" ? "$" : "₹"}${v.price} (${v.date})`;
-      return line + (v.withdrawn ? " - withdrawn" : v.revised ? " - revised" : "");
-    });
-    return [`Litmus calls from ${advisor.name}`, ...lines, "", DISCLAIMER, "",
-      "To add: copy this whole message, open https://vividnova.com/kyf/litmus.html and tap Paste calls.", "", MARK + code].join("\n");
+    return [...header(advisor, list(calls).length),
+      "1. Copy this whole message.", "2. Open " + PAGE, "3. Tap Paste calls.", "", MARK + code].join("\n");
   }
 
   /** The call file inside a pasted message. Checked afterwards like any other call file. */
@@ -184,7 +195,7 @@
   }
 
   global.KYF_LITMUS = {
-    toMessage, fromMessage,
+    PAGE, packCalls, linkMessage, fileMessage, toMessage, fromMessage,
     DISCLAIMER, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
     readCallFile, readBookFile, mergeCallFile, currentView, search
   };

@@ -1,6 +1,6 @@
 /**
  * KYF Vault Configuration (`js/kyf-vault.js`)
- * Version: v1.43.0
+ * Version: v1.44.0
  * Requires: js/vivid-vault.js
  */
 (function (global) {

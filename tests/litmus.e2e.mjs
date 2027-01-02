@@ -88,7 +88,7 @@ await cfp.context().grantPermissions(clip);
 await cfp.click("#litmusCopy");
 await cfp.waitForTimeout(200);
 const sent = await cfp.evaluate(() => navigator.clipboard.readText());
-ok(sent.includes("LITMUS1:") && sent.includes("Litmus calls from Asha Planner"), "message copied");
+ok(sent.includes("LITMUS1:") && sent.includes("from Asha Planner") && sent.includes("What to do:"), "message copied");
 const third = await phone("litmus.html");
 await third.context().grantPermissions(clip);
 await third.evaluate((t) => navigator.clipboard.writeText(t), sent);
@@ -104,6 +104,37 @@ await fourth.waitForTimeout(300);
 ok(await fourth.locator("#calls .call").count() === 5, "calls added from the paste box");
 ok(await fits(fourth) && await fits(cfp), "no sideways scroll after paste and copy");
 if (process.env.SHOTS) await third.screenshot({ path: `${process.env.SHOTS}/paste.png`, fullPage: true });
+// With a link service: a short message, and a tapped link on another phone
+const store = new Map();
+const serve = async (route) => {
+  const req = route.request();
+  const cors = { "access-control-allow-origin": "*" };
+  if (req.method() === "POST") { store.set("abcde12345", req.postData()); return route.fulfill({ headers: cors, json: { id: "abcde12345" } }); }
+  const sealed = store.get(req.url().split("/").pop());
+  return route.fulfill({ status: sealed ? 200 : 404, headers: cors, json: sealed ? { sealed } : {} });
+};
+const useService = async (page) => {
+  await page.context().route("https://share.test/**", serve);
+  await page.addInitScript(() => { window.LITMUS_SHARE_URL = "https://share.test"; });
+  await page.reload();
+};
+await useService(cfp);
+await cfp.click("#litmusCopy");
+await cfp.waitForTimeout(500);
+const short = await cfp.evaluate(() => navigator.clipboard.readText());
+ok(short.includes("What to do:") && short.includes("#s=abcde12345.") && short.length < 500, "short message with instructions: " + short.length);
+const fifth = await phone("litmus.html");
+await useService(fifth);
+await fifth.goto(`${base}/litmus.html#s=${short.split("#s=")[1]}`);
+await fifth.reload();
+await fifth.goto(`${base}/litmus.html`);
+await fifth.evaluate((h) => { location.hash = h; }, "s=" + short.split("#s=")[1].trim());
+await fifth.locator("#incomingAdd").waitFor({ state: "visible" });
+ok(await fifth.locator("#calls .call").count() === 0, "nothing added before Add is tapped");
+if (process.env.SHOTS) await fifth.screenshot({ path: `${process.env.SHOTS}/link.png`, fullPage: true });
+await fifth.click("#incomingAdd");
+await fifth.waitForTimeout(300);
+ok(await fifth.locator("#calls .call").count() === 5, "calls added from the link");
 ok(errors.length === 0, "no page errors: " + errors.join("; "));
 await b.close(); srv.close();
 console.log(`litmus e2e: ${pass} passed, ${fail} failed`);
