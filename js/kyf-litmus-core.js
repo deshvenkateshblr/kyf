@@ -27,7 +27,9 @@
   // Each cleaner keeps fields it does not know, and returns null for a record that cannot be used
   function cleanAdvisor(a) {
     if (!a || !text(a.id) || !text(a.name)) return null;
-    return { ...a, id: text(a.id), name: text(a.name, 80), sebiRegNo: text(a.sebiRegNo, 40) };
+    // A registration number cannot be checked here, so it is not kept, even from an older file
+    const { sebiRegNo, ...rest } = a;
+    return { ...rest, id: text(a.id), name: text(a.name, 80) };
   }
 
   function cleanCall(c) {
@@ -146,12 +148,11 @@
     return found.sort((a, b) => b.score - a.score).slice(0, limit).map((f) => f.item);
   }
 
-  /** Shown wherever calls appear from an advisor who gave no registration number. */
-  const DISCLAIMER = "For education only. No SEBI registration number was given. Consult a certified, registered professional before acting on these calls.";
-  const disclaimerFor = (advisor) => (text(advisor && advisor.sebiRegNo) ? "" : DISCLAIMER);
+  /** Shown wherever an advisor's calls are made or read. */
+  const DISCLAIMER = "For education only. Consult a certified, registered professional before acting on these calls.";
 
   global.KYF_LITMUS = {
-    disclaimerFor, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
+    DISCLAIMER, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
     readCallFile, readBookFile, mergeCallFile, currentView, search
   };
 })(typeof window !== "undefined" ? window : globalThis);

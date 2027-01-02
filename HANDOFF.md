@@ -1,5 +1,8 @@
 # Handoff
 
+## 1.42.2: no registration number in Litmus
+- The SEBI number field is gone, because it cannot be verified. Numbers in older files are dropped. Every advisor's calls carry the education-only disclaimer.
+
 ## 1.42.1: Litmus disclaimer
 - An advisor with no SEBI registration number gets an education-only disclaimer, on the advisor page and above their calls on the Litmus page. The number is not verified.
 

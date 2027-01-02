@@ -37,10 +37,7 @@ const asFile = (f) => ({ name: f.name, mimeType: "application/octet-stream", buf
 
 const cfp = await phone("litmus-advisor.html");
 await cfp.fill("#advisorName", "Asha Planner");
-ok(await cfp.isVisible("#disclaimer"), "disclaimer shown without a SEBI number");
-await cfp.fill("#advisorReg", "INA000000000");
-ok(!(await cfp.isVisible("#disclaimer")), "disclaimer hidden with a number");
-await cfp.fill("#advisorReg", "");
+ok(await cfp.isVisible(".disclaimer") && await cfp.locator("#advisorReg").count() === 0, "disclaimer shown, no registration field");
 async function addCall(query, action = "buy") {
   await cfp.click(`[data-action=${action}]`);
   await cfp.fill("#instrument", query);
