@@ -31,4 +31,5 @@ ok(L.search("infy", data)[0].code === "INFY", "ticker search");
 ok(L.search("apple", data)[0].market === "US", "US search");
 ok(L.search("infra", data)[0].kind === "fund", "fund search");
 ok(L.today(new Date(2027, 0, 2, 0, 30)) === "2027-01-02", "local date");
+ok(L.disclaimerFor({ sebiRegNo: "  " }).includes("education only") && L.disclaimerFor({ sebiRegNo: "INA000000000" }) === "", "disclaimer only without a number");
 console.log(`litmus: ${n} passed`);

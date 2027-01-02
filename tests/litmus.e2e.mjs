@@ -37,6 +37,10 @@ const asFile = (f) => ({ name: f.name, mimeType: "application/octet-stream", buf
 
 const cfp = await phone("litmus-advisor.html");
 await cfp.fill("#advisorName", "Asha Planner");
+ok(await cfp.isVisible("#disclaimer"), "disclaimer shown without a SEBI number");
+await cfp.fill("#advisorReg", "INA000000000");
+ok(!(await cfp.isVisible("#disclaimer")), "disclaimer hidden with a number");
+await cfp.fill("#advisorReg", "");
 async function addCall(query, action = "buy") {
   await cfp.click(`[data-action=${action}]`);
   await cfp.fill("#instrument", query);
@@ -67,6 +71,7 @@ ok((await me.textContent("#status")).includes("new source"), "new advisor flagge
 await me.setInputFiles("#callFileInput", asFile(callFile));
 await me.waitForTimeout(200);
 ok(await me.locator("#calls .call").count() === 5 && (await me.textContent("#status")).includes("Nothing new"), "same file adds nothing");
+ok(await me.locator(".disclaimer").count() === 1, "investor sees the disclaimer");
 ok(await fits(me), "investor page does not scroll sideways");
 if (process.env.SHOTS) await me.screenshot({ path: `${process.env.SHOTS}/investor.png`, fullPage: true });
 const mine = await save(me);

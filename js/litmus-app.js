@@ -68,6 +68,8 @@
       const group = UI.el("section", "group");
       group.append(UI.el("h2", "", `${advisor.name} · ${plural(calls.length, "call")}`));
       if (advisor.sebiRegNo) group.append(UI.el("p", "call-source", "SEBI registration as entered: " + advisor.sebiRegNo));
+      const note = L.disclaimerFor(advisor);
+      if (note) group.append(UI.el("p", "disclaimer", note));
       for (const call of [...calls].reverse()) group.append(UI.callCard(L.currentView(call, book.updates)));
       box.append(group);
     }

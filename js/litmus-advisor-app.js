@@ -47,6 +47,7 @@
     const a = await vault.getSection("advisor");
     $("advisorName").value = a.name || "";
     $("advisorReg").value = a.sebiRegNo || "";
+    showDisclaimer();
   }
 
   async function saveAdvisor() {
@@ -56,6 +57,12 @@
     const next = { ...a, id: a.id || L.newId("adv"), name, sebiRegNo: $("advisorReg").value.trim() };
     await vault.setSection("advisor", next);
     return next;
+  }
+
+  function showDisclaimer() {
+    const note = L.disclaimerFor({ sebiRegNo: $("advisorReg").value });
+    $("disclaimer").textContent = note;
+    $("disclaimer").hidden = !note;
   }
 
   function setAction(value) {
@@ -208,6 +215,7 @@
     $("callForm").addEventListener("submit", addCall);
     $("advisorName").addEventListener("change", saveAdvisor);
     $("advisorReg").addEventListener("change", saveAdvisor);
+    $("advisorReg").addEventListener("input", showDisclaimer);
     $("litmusShare").addEventListener("click", () => vault.sendElsewhere());
     $("startOver").addEventListener("click", () => UI.startOver("litmus_adv_", vault.nameKey));
     $("date").value = L.today();

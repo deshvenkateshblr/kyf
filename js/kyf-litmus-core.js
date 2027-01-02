@@ -146,8 +146,12 @@
     return found.sort((a, b) => b.score - a.score).slice(0, limit).map((f) => f.item);
   }
 
+  /** Shown wherever calls appear from an advisor who gave no registration number. */
+  const DISCLAIMER = "For education only. No SEBI registration number was given. Consult a certified, registered professional before acting on these calls.";
+  const disclaimerFor = (advisor) => (text(advisor && advisor.sebiRegNo) ? "" : DISCLAIMER);
+
   global.KYF_LITMUS = {
-    CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
+    disclaimerFor, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
     readCallFile, readBookFile, mergeCallFile, currentView, search
   };
 })(typeof window !== "undefined" ? window : globalThis);

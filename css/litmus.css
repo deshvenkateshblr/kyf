@@ -52,5 +52,6 @@ summary { min-height: 40px; cursor: pointer; font-weight: 600; color: var(--teal
 .card-actions { display: flex; flex-wrap: wrap; gap: 16px; }
 .link { min-height: 40px; padding: 0; border: 0; background: none; color: var(--teal-deep); font-family: inherit; font-size: .9rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .revise { margin-top: 10px; }
+.disclaimer { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--rose-soft); color: var(--ink); font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .note { font-size: .85rem; color: var(--muted); margin: 20px 0; }

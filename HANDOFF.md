@@ -1,5 +1,8 @@
 # Handoff
 
+## 1.42.1: Litmus disclaimer
+- An advisor with no SEBI registration number gets an education-only disclaimer, on the advisor page and above their calls on the Litmus page. The number is not verified.
+
 ## 1.42.0: Litmus, first round trip
 - New, not linked from the menu yet: `litmus-advisor.html` (make calls, save or send a `.litmus` call file) and `litmus.html` (Add calls, list by advisor, Save and Open your own file).
 - Separate from the rest of KYF: own files (`litmus-calls`, `litmus-book`), own `litmus_` browser keys, its own Start over. KYF's Start over leaves it alone.
