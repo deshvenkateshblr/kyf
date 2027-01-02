@@ -55,5 +55,7 @@ summary { min-height: 40px; cursor: pointer; font-weight: 600; color: var(--teal
 .disclaimer { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--rose-soft); color: var(--ink); font-size: .9rem; }
 .paste { display: block; width: 100%; margin: 10px 0; padding: 10px; font: inherit; font-size: max(16px, 1rem); border: 1px solid var(--line); border-radius: 10px; }
 .btn.spaced { margin-top: 10px; }
+.status-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: .9rem; font-weight: 600; }
+.status-pick select { min-height: 44px; padding: 8px; font: inherit; font-size: max(16px, 1rem); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .note { font-size: .85rem; color: var(--muted); margin: 20px 0; }

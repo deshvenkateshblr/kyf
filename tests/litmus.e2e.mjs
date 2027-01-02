@@ -136,6 +136,30 @@ if (process.env.SHOTS) await fifth.screenshot({ path: `${process.env.SHOTS}/link
 await fifth.click("#incomingAdd");
 await fifth.waitForTimeout(300);
 ok(await fifth.locator("#calls .call").count() === 5, "calls added from the link");
+// Investor status, kept across the same calls arriving again
+const pickFirst = fifth.locator("#calls .status-pick select").first();
+await pickFirst.selectOption("testing");
+await fifth.waitForTimeout(150);
+await fifth.locator("#calls .status-pick select").nth(1).selectOption("archived");
+await fifth.waitForTimeout(150);
+ok(await fifth.locator("#calls .call").count() === 4 && (await fifth.textContent("#archivedCount")) === "Archived (1)", "investor archives a call");
+await fifth.reload();
+await fifth.waitForTimeout(200);
+ok(await fifth.locator("#calls .status-pick select").first().inputValue() === "testing", "status is kept");
+if (process.env.SHOTS) await fifth.screenshot({ path: `${process.env.SHOTS}/status.png`, fullPage: true });
+ok(await fits(fifth), "no sideways scroll with status");
+// Advisor archives: the call leaves the shared message but stays on the page
+await cfp.getByRole("button", { name: "Archive", exact: true }).first().click();
+await cfp.waitForTimeout(200);
+ok(await cfp.locator("#calls .call").count() === 4 && await cfp.locator("#archivedCalls .call").count() === 1, "advisor archives a call");
+await cfp.click("#litmusCopy");
+await cfp.waitForTimeout(500);
+ok((await cfp.evaluate(() => navigator.clipboard.readText())).includes("4 calls from"), "only active calls shared");
+await cfp.locator("#archived summary").click();
+await cfp.getByRole("button", { name: "Restore" }).click();
+await cfp.waitForTimeout(200);
+ok(await cfp.locator("#calls .call").count() === 5, "restore works");
+if (process.env.SHOTS) await cfp.screenshot({ path: `${process.env.SHOTS}/advisor.png`, fullPage: true });
 ok(errors.length === 0, "no page errors: " + errors.join("; "));
 await b.close(); srv.close();
 console.log(`litmus e2e: ${pass} passed, ${fail} failed`);

@@ -70,19 +70,45 @@
     }
   }
 
+  const LABELS = { new: "New", watching: "Watching", testing: "Testing", skipped: "Skipped", archived: "Archived" };
+
+  /** The investor's own mark on a call. New calls from the advisor never overwrite it. */
+  function statusPicker(call) {
+    const wrap = UI.el("label", "status-pick", "My status");
+    const select = UI.el("select");
+    for (const value of L.STATUSES) select.append(new Option(LABELS[value], value));
+    select.value = L.statusOf(call);
+    select.addEventListener("change", async () => {
+      await vault.setSection("calls", (await vault.getSection("calls")).map((c) => (c.id === call.id ? { ...c, status: select.value } : c)));
+      await render();
+    });
+    wrap.append(select);
+    return wrap;
+  }
+
   async function render() {
     const book = await readBook();
     $("empty").hidden = book.calls.length > 0;
-    const box = $("calls");
+    const box = $("calls"), old = $("archivedCalls");
     box.replaceChildren();
+    old.replaceChildren();
+    const archived = book.calls.filter((c) => L.statusOf(c) === "archived").length;
+    $("archived").hidden = !archived;
+    $("archivedCount").textContent = `Archived (${archived})`;
     for (const advisor of book.advisors) {
       const calls = book.calls.filter((c) => c.advisorId === advisor.id);
-      if (!calls.length) continue;
-      const group = UI.el("section", "group");
-      group.append(UI.el("h2", "", `${advisor.name} · ${plural(calls.length, "call")}`));
-      group.append(UI.el("p", "disclaimer", L.DISCLAIMER));
-      for (const call of [...calls].reverse()) group.append(UI.callCard(L.currentView(call, book.updates)));
-      box.append(group);
+      for (const [target, set] of [[box, calls.filter((c) => L.statusOf(c) !== "archived")], [old, calls.filter((c) => L.statusOf(c) === "archived")]]) {
+        if (!set.length) continue;
+        const group = UI.el("section", "group");
+        group.append(UI.el("h2", "", `${advisor.name} · ${plural(set.length, "call")}`));
+        group.append(UI.el("p", "disclaimer", L.DISCLAIMER));
+        for (const call of [...set].reverse()) {
+          const card = UI.callCard(L.currentView(call, book.updates));
+          card.append(statusPicker(call));
+          group.append(card);
+        }
+        target.append(group);
+      }
     }
   }
 

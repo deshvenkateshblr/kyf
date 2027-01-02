@@ -1,5 +1,10 @@
 # Handoff
 
+## 1.45.0: Litmus archive and status
+- Advisor: Archive and Restore on shared calls. It is an attribute (`archived`); only active calls are shared.
+- Investor: My status on each call (New, Watching, Testing, Skipped, Archived), kept in their own file. Another person's marks are never taken from a shared file.
+- Proposed, not built: Act by date, Buy up to price, Conviction.
+
 ## 1.44.1: short links switched on
 - `SHARE_URL` points to https://litmus-share.deshvenkatesh.workers.dev. Not yet verified against the live worker: Copy message on the advisor page, then open the link.
 

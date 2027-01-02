@@ -102,7 +102,7 @@
       return { all: list(have).concat(fresh), added: fresh.length };
     };
     const a = merge(book.advisors, [advisor]);
-    const c = merge(book.calls, calls.map((call) => ({ ...call, advisorId: advisor.id })));
+    const c = merge(book.calls, calls.map((call) => ({ ...shared(call), advisorId: advisor.id })));
     const u = merge(book.updates, updates);
     return {
       book: { advisors: a.all, calls: c.all, updates: u.all },
@@ -158,7 +158,29 @@
     ? Object.fromEntries(Object.entries(o).filter(([, v]) => !blank(v)).map(([k, v]) => [k, slim(v)])) : o);
 
   const PAGE = "https://vividnova.com/kyf/litmus.html";
-  const packCalls = (advisor, calls, updates) => slim({ fileType: CALLS, data: { advisor, calls, updates } });
+  /** A call without the notes each side keeps for itself: the advisor's archive flag, the investor's status. */
+  const shared = ({ archived, status, ...call }) => call;
+
+  /** What is shared: calls that are not archived, and their changes. */
+  function activeOnly(calls, updates) {
+    const active = list(calls).filter((c) => !c.archived);
+    const ids = new Set(active.map((c) => c.id));
+    return { calls: active.map(shared), updates: list(updates).filter((u) => ids.has(u.callId)) };
+  }
+
+  const packCalls = (advisor, calls, updates) => slim({ fileType: CALLS, data: { advisor, ...activeOnly(calls, updates) } });
+
+  /** The investor's own marks on a call they received. */
+  const STATUSES = ["new", "watching", "testing", "skipped", "archived"];
+  const statusOf = (call) => (STATUSES.includes(call.status) ? call.status : "new");
+
+  /** True once the advisor's time frame for a call has run out. */
+  function pastTimeFrame(view, on = today()) {
+    if (!view.months) return false;
+    const end = new Date(view.date + "T00:00:00");
+    end.setMonth(end.getMonth() + view.months);
+    return today(end) < on;
+  }
   const header = (advisor, count) => [`Litmus: ${count} call${count === 1 ? "" : "s"} from ${advisor.name}`, DISCLAIMER, "", "What to do:"];
 
   /** Short message with a link. */
@@ -195,7 +217,7 @@
   }
 
   global.KYF_LITMUS = {
-    PAGE, packCalls, linkMessage, fileMessage, toMessage, fromMessage,
+    activeOnly, STATUSES, statusOf, pastTimeFrame, PAGE, packCalls, linkMessage, fileMessage, toMessage, fromMessage,
     DISCLAIMER, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
     readCallFile, readBookFile, mergeCallFile, currentView, search
   };

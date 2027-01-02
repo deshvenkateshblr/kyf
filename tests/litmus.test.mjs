@@ -53,4 +53,9 @@ await assert.rejects(S.openLink({ id: "0000000000", key: S.findLink(url).key }),
 await assert.rejects(S.openLink({ id: S.findLink(url).id, key: "A".repeat(22) }), /incomplete/); n++;
 const stranger = await worker.fetch(new Request("https://share.test/api/s", { method: "POST", body: "abc", headers: { Origin: "https://example.com" } }), env);
 ok(stranger.status === 403, "other sites cannot store");
+const mixed = L.packCalls({ id: "adv_1", name: "Asha" }, [L.cleanCall(call("a1")), { ...L.cleanCall(call("a2")), archived: true }], [{ id: "u9", callId: "a2", type: "withdraw" }]);
+ok(mixed.data.calls.length === 1 && mixed.data.calls[0].id === "a1" && mixed.data.updates.length === 0, "archived calls are not shared");
+const marked = L.mergeCallFile(empty, file([call("s1", { status: "testing", archived: true })]));
+ok(L.statusOf(marked.book.calls[0]) === "new" && !("archived" in marked.book.calls[0]), "another person's marks are not taken");
+ok(L.pastTimeFrame({ date: "2027-01-02", months: 3 }, "2027-04-03") && !L.pastTimeFrame({ date: "2027-01-02", months: 3 }, "2027-04-02"), "time frame");
 console.log(`litmus: ${n} passed`);

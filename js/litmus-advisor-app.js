@@ -19,7 +19,7 @@
     normalizePayload: L.readCallFile,
     beforeImport: async () => !(await vault.getSection("calls")).length ||
       global.confirm("Open this file? It replaces the calls on this page. (Save first if you want to keep them.)"),
-    onEvent: (name) => { if (name === "file/save") lockAll(); }
+    onEvent: (name) => { if (name === "file/save") lockAll(); }   // the saved file holds every call
   });
   global.LITMUS_VAULT = vault;
 
@@ -44,6 +44,20 @@
     const calls = await vault.getSection("calls");
     const updates = await vault.getSection("updates");
     writeSaved(new Set([...calls, ...updates].map((x) => x.id)));
+    await render();
+  }
+
+  /** After sharing: only what was sent becomes fixed. */
+  async function lockSent(data) {
+    const saved = readSaved();
+    for (const x of [...data.calls, ...data.updates]) saved.add(x.id);
+    writeSaved(saved);
+    await render();
+  }
+
+  async function setArchived(call, archived, unsent) {
+    if (archived && unsent && !global.confirm("A change to this call has not been shared yet. Archive anyway? Investors will not get the change.")) return;
+    await vault.setSection("calls", (await vault.getSection("calls")).map((c) => (c.id === call.id ? { ...c, archived } : c)));
     await render();
   }
 
@@ -192,9 +206,10 @@
   }
 
   async function copyMessage() {
-    if (!ready) return UI.toast("Enter your name first.");
+    const sent = ready;
+    if (!ready) return UI.toast("Enter your name and add an active call first.");
     $("copyBox").hidden = true;
-    const making = makeMessage(ready);
+    const making = makeMessage(sent);
     making.catch(() => {});   // handled below
     try {
       if (global.ClipboardItem && navigator.clipboard.write) {
@@ -212,19 +227,20 @@
         return UI.toast("Could not make the link. Check your connection, or send the file.");
       }
     }
-    await lockAll();   // sent, so these calls are now fixed
+    await lockSent(sent.payload.data);   // sent, so these calls are now fixed
   }
 
   /** Share the call file with its instructions. The instructions are copied too, in case the app drops them. */
   async function sendFile() {
-    if (!ready) return UI.toast("Enter your name first.");
-    const note = L.fileMessage(ready.advisor, ready.count);
+    if (!ready) return UI.toast("Enter your name and add an active call first.");
+    const sent = ready;
+    const note = L.fileMessage(sent.advisor, sent.count);
     if (navigator.clipboard) navigator.clipboard.writeText(note).catch(() => {});
     try {
-      if (!navigator.canShare || !navigator.canShare({ files: [ready.file] })) throw new Error("unavailable");
-      await navigator.share({ files: [ready.file], text: note });
+      if (!navigator.canShare || !navigator.canShare({ files: [sent.file] })) throw new Error("unavailable");
+      await navigator.share({ files: [sent.file], text: note });
       UI.toast("If the instructions did not go with the file, paste them in the chat.");
-      await lockAll();
+      await lockSent(sent.payload.data);
     } catch (e) {
       if (e.name !== "AbortError") UI.toast("This device cannot send the file. Use Save, then attach it.");
     }
@@ -234,33 +250,52 @@
     const calls = await vault.getSection("calls");
     const updates = await vault.getSection("updates");
     const saved = readSaved();
-    $("count").textContent = calls.length === 1 ? "1 call in this file" : `${calls.length} calls in this file`;
-    $("fileActions").hidden = !calls.length;
+    const active = calls.filter((c) => !c.archived);
+    const archived = calls.length - active.length;
+    $("count").textContent = active.length === 1 ? "1 active call" : `${active.length} active calls`;
+    $("fileActions").hidden = !active.length;
     const advisor = await vault.getSection("advisor");
     ready = null;
-    if (calls.length && advisor.name) {
-      const text = JSON.stringify(await vault.createPayload(), null, 2);
+    if (active.length && advisor.name) {
+      const sharing = L.activeOnly(calls, updates);
+      const file = await vault.createPayload();
+      file.data = { ...file.data, ...sharing };
       ready = {
-        advisor, count: calls.length, payload: L.packCalls(advisor, calls, updates),
-        file: new File([text], `litmus-calls-${L.today()}.litmus`, { type: "application/octet-stream" })
+        advisor, count: active.length, payload: L.packCalls(advisor, calls, updates),
+        file: new File([JSON.stringify(file, null, 2)], `litmus-calls-${L.today()}.litmus`, { type: "application/octet-stream" })
       };
     }
     $("shareNote").hidden = !Share.ready();
-    $("copyBox").hidden = $("copyBox").hidden || !calls.length;
+    $("copyBox").hidden = $("copyBox").hidden || !active.length;
     $("litmusShare").hidden = !vault.canSendElsewhere();
-    const box = $("calls");
+    const box = $("calls"), old = $("archivedCalls");
     box.replaceChildren();
+    old.replaceChildren();
+    $("archived").hidden = !archived;
+    $("archivedCount").textContent = `Archived (${archived})`;
     for (const call of [...calls].reverse()) {
       const view = L.currentView(call, updates);
       const card = UI.callCard(view);
       const row = UI.el("div", "card-actions");
+      const unsent = updates.filter((x) => x.callId === call.id && !saved.has(x.id));
+      if (call.archived) {
+        row.append(button("Restore", () => setArchived(call, false)));
+        card.append(row);
+        old.append(card);
+        continue;
+      }
+      const over = view.withdrawn ? "Withdrawn" : L.pastTimeFrame(view) ? "Time frame over" : "";
+      if (over) card.append(UI.el("p", "hint", over + ": you can archive it."));
       if (!saved.has(call.id)) {
         row.append(button("Delete", () => removeFrom("calls", call.id)));
-      } else if (!view.withdrawn) {
-        row.append(button("Revise", () => { if (!card.querySelector(".revise")) card.append(reviseForm(call)); }));
-        row.append(button("Withdraw", () => { if (global.confirm("Withdraw this call? The original stays in the file, marked withdrawn.")) addUpdate(call.id, "withdraw", {}); }));
+      } else {
+        if (!view.withdrawn) {
+          row.append(button("Revise", () => { if (!card.querySelector(".revise")) card.append(reviseForm(call)); }));
+          row.append(button("Withdraw", () => { if (global.confirm("Withdraw this call? The original stays in the file, marked withdrawn.")) addUpdate(call.id, "withdraw", {}); }));
+        }
+        row.append(button("Archive", () => setArchived(call, true, unsent.length > 0)));
       }
-      for (const u of updates.filter((x) => x.callId === call.id && !saved.has(x.id))) {
+      for (const u of unsent) {
         row.append(button(u.type === "withdraw" ? "Undo withdraw" : "Undo revision", () => removeFrom("updates", u.id)));
       }
       card.append(row);
