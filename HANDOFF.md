@@ -1,5 +1,10 @@
 # Handoff
 
+## 1.43.0: Litmus copy and paste
+- The advisor page has Copy message; the Litmus page has Paste calls (with a box to paste into if the phone does not allow reading the clipboard). File route unchanged.
+- The message carries all calls on the advisor page, so it grows over time. Copying fixes those calls, as saving does.
+- To test on iPhone: WhatsApp copy, then Paste calls, in Safari and the home screen app.
+
 ## 1.42.2: no registration number in Litmus
 - The SEBI number field is gone, because it cannot be verified. Numbers in older files are dropped. Every advisor's calls carry the education-only disclaimer.
 

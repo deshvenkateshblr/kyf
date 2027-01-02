@@ -33,12 +33,16 @@
 
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-  async function addCalls(file) {
+  async function readFile(file) {
+    try { return JSON.parse(await file.text()); }
+    catch (e) { throw new Error("This is not a Litmus call file, so nothing was changed."); }
+  }
+
+  /** Add calls from a file or a pasted message. `load` gives the call file. */
+  async function addCalls(load) {
     const status = $("status");
     try {
-      let parsed;
-      try { parsed = JSON.parse(await file.text()); }
-      catch (e) { throw new Error("This is not a Litmus call file, so nothing was changed."); }
+      const parsed = await load();
       const result = L.mergeCallFile(await readBook(), parsed);
       if (result.addedCalls || result.addedUpdates || result.newAdvisor) {
         for (const name of ["advisors", "calls", "updates"]) await vault.setSection(name, result.book[name]);
@@ -50,6 +54,8 @@
         status.textContent = "Nothing new: these calls are already here.";
       }
       status.className = "status";
+      $("pasteForm").hidden = true;
+      $("pasteBox").value = "";
       await render();
     } catch (err) {
       status.textContent = err.message;
@@ -73,11 +79,29 @@
     }
   }
 
+  function showPasteBox() {
+    $("pasteForm").hidden = false;
+    $("pasteBox").focus();
+  }
+
+  async function pasteCalls() {
+    let text = "";
+    try { text = await navigator.clipboard.readText(); } catch (e) { /* not allowed: paste by hand */ }
+    if (!text) return showPasteBox();
+    await addCalls(async () => L.fromMessage(text));
+    if ($("status").className.includes("error")) showPasteBox();
+  }
+
   function init() {
+    $("pasteCalls").addEventListener("click", pasteCalls);
+    $("pasteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addCalls(async () => L.fromMessage($("pasteBox").value));
+    });
     $("addCalls").addEventListener("click", () => $("callFileInput").click());
     $("callFileInput").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
-      if (file) await addCalls(file);
+      if (file) await addCalls(() => readFile(file));
       e.target.value = "";
     });
     $("startOver").addEventListener("click", () => UI.startOver("litmus_book_", vault.nameKey));

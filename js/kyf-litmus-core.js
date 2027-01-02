@@ -151,7 +151,40 @@
   /** Shown wherever an advisor's calls are made or read. */
   const DISCLAIMER = "For education only. Consult a certified, registered professional before acting on these calls.";
 
+  // ---- Calls as a text message (copy and paste, no file) ----
+  const MARK = "LITMUS1:";
+  const blank = (v) => v === null || v === undefined || v === "";
+  const slim = (o) => (Array.isArray(o) ? o.map(slim) : o && typeof o === "object"
+    ? Object.fromEntries(Object.entries(o).filter(([, v]) => !blank(v)).map(([k, v]) => [k, slim(v)])) : o);
+
+  /** A readable message with the calls packed into one code at the end. */
+  function toMessage(advisor, calls, updates) {
+    const json = JSON.stringify(slim({ fileType: CALLS, data: { advisor, calls, updates } }));
+    const code = global.btoa(Array.from(new TextEncoder().encode(json), (b) => String.fromCharCode(b)).join(""))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const lines = list(calls).map((c) => {
+      const v = currentView(c, updates);
+      const line = `${v.action.toUpperCase()} ${v.instrument.name} at ${v.currency === "USD" ? "$" : "₹"}${v.price} (${v.date})`;
+      return line + (v.withdrawn ? " - withdrawn" : v.revised ? " - revised" : "");
+    });
+    return [`Litmus calls from ${advisor.name}`, ...lines, "", DISCLAIMER, "",
+      "To add: copy this whole message, open https://vividnova.com/kyf/litmus.html and tap Paste calls.", "", MARK + code].join("\n");
+  }
+
+  /** The call file inside a pasted message. Checked afterwards like any other call file. */
+  function fromMessage(message) {
+    const found = String(message || "").match(/LITMUS1:([A-Za-z0-9_-]+)/);
+    if (!found) throw new Error("No Litmus calls in that text. Copy the whole message and try again.");
+    try {
+      const raw = global.atob(found[1].replace(/-/g, "+").replace(/_/g, "/"));
+      return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))));
+    } catch (e) {
+      throw new Error("That message is incomplete. Copy the whole message and try again.");
+    }
+  }
+
   global.KYF_LITMUS = {
+    toMessage, fromMessage,
     DISCLAIMER, CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
     readCallFile, readBookFile, mergeCallFile, currentView, search
   };

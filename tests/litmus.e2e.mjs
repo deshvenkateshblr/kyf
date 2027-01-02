@@ -82,6 +82,28 @@ ok((await other.textContent("#status")).includes("Use Open"), "own file refused 
 await me.setInputFiles("#callFileInput", { name: "x.kyf", mimeType: "application/json", buffer: Buffer.from('{"fileType":"kyf-vault","data":{}}') });
 await me.waitForTimeout(200);
 ok((await me.textContent("#status")).includes("not a Litmus call file"), "KYF file refused");
+// Copy on one phone, paste on another
+const clip = ["clipboard-read", "clipboard-write"];
+await cfp.context().grantPermissions(clip);
+await cfp.click("#litmusCopy");
+await cfp.waitForTimeout(200);
+const sent = await cfp.evaluate(() => navigator.clipboard.readText());
+ok(sent.includes("LITMUS1:") && sent.includes("Litmus calls from Asha Planner"), "message copied");
+const third = await phone("litmus.html");
+await third.context().grantPermissions(clip);
+await third.evaluate((t) => navigator.clipboard.writeText(t), sent);
+await third.click("#pasteCalls");
+await third.waitForTimeout(300);
+ok(await third.locator("#calls .call").count() === 5, "pasted calls added");
+const fourth = await phone("litmus.html");   // clipboard not allowed: paste box appears
+await fourth.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(new Error("no")); });
+await fourth.click("#pasteCalls");
+await fourth.fill("#pasteBox", sent);
+await fourth.click("#pasteForm button[type=submit]");
+await fourth.waitForTimeout(300);
+ok(await fourth.locator("#calls .call").count() === 5, "calls added from the paste box");
+ok(await fits(fourth) && await fits(cfp), "no sideways scroll after paste and copy");
+if (process.env.SHOTS) await third.screenshot({ path: `${process.env.SHOTS}/paste.png`, fullPage: true });
 ok(errors.length === 0, "no page errors: " + errors.join("; "));
 await b.close(); srv.close();
 console.log(`litmus e2e: ${pass} passed, ${fail} failed`);

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1b7164">
   <title>Litmus | Know Your Finance (KYF)</title>
   <link rel="icon" href="css/kyf_logo.png">
-  <link rel="stylesheet" href="css/litmus.css?v=1.42.2">
+  <link rel="stylesheet" href="css/litmus.css?v=1.43.0">
 </head>
 <body>
   <header class="top">
@@ -25,18 +25,23 @@
   <main class="wrap">
     <h1>Litmus</h1>
     <p class="lede">Test it before you trust it.</p>
-    <button type="button" class="btn wide" id="addCalls">Add calls from a file</button>
+    <button type="button" class="btn wide" id="pasteCalls">Paste calls</button>
+    <form id="pasteForm" hidden>
+      <textarea class="paste" id="pasteBox" rows="5" aria-label="Paste the message here" placeholder="Paste the whole message here"></textarea>
+      <button type="submit" class="btn wide">Add these calls</button>
+    </form>
+    <button type="button" class="btn secondary wide spaced" id="addCalls">Add from a file</button>
     <input type="file" id="callFileInput" hidden>
     <p class="status" id="status" role="status"></p>
-    <p class="panel" id="empty">No calls yet. Save the file your advisor sent to your phone, then tap Add calls.</p>
+    <p class="panel" id="empty">No calls yet. Copy your advisor's message in WhatsApp, then tap Paste calls.</p>
     <div id="calls"></div>
     <p class="note">Your calls stay in this browser. Use Save to keep your own copy. Litmus records and compares; it does not give advice. <button type="button" class="link" id="startOver">Start over</button></p>
   </main>
-  <script src="js/vivid-vault.js?v=1.42.2"></script>
-  <script src="js/kyf-litmus-core.js?v=1.42.2"></script>
-  <script src="js/kyf-litmus-ui.js?v=1.42.2"></script>
-  <script src="js/litmus-app.js?v=1.42.2"></script>
-  <script src="js/kyf-counter.js?v=1.42.2"></script>
-  <script src="js/kyf-footer.js?v=1.42.2"></script>
+  <script src="js/vivid-vault.js?v=1.43.0"></script>
+  <script src="js/kyf-litmus-core.js?v=1.43.0"></script>
+  <script src="js/kyf-litmus-ui.js?v=1.43.0"></script>
+  <script src="js/litmus-app.js?v=1.43.0"></script>
+  <script src="js/kyf-counter.js?v=1.43.0"></script>
+  <script src="js/kyf-footer.js?v=1.43.0"></script>
 </body>
 </html>

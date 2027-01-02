@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1b7164">
   <title>Litmus for advisors | Know Your Finance (KYF)</title>
   <link rel="icon" href="css/kyf_logo.png">
-  <link rel="stylesheet" href="css/litmus.css?v=1.42.2">
+  <link rel="stylesheet" href="css/litmus.css?v=1.43.0">
 </head>
 <body>
   <header class="top">
@@ -24,7 +24,7 @@
 
   <main class="wrap">
     <h1>Litmus for advisors</h1>
-    <p class="lede">Add your calls, save the file and send it.</p>
+    <p class="lede">Add your calls, then copy them into WhatsApp.</p>
 
     <section class="panel">
       <label class="field"><span id="advisorNameLabel">Your name</span><input id="advisorName" autocomplete="name" maxlength="80"></label>
@@ -58,19 +58,21 @@
 
     <h2 id="count">0 calls in this file</h2>
     <div class="actions" id="fileActions" hidden>
+      <button type="button" class="btn" id="litmusCopy">Copy message</button>
       <button type="button" class="btn secondary" id="litmusShare" hidden>Send file</button>
     </div>
+    <textarea class="paste" id="copyBox" rows="6" readonly hidden aria-label="Message to copy"></textarea>
     <div id="calls"></div>
-    <p class="note">Use Save at the top to keep the call file, then attach it in WhatsApp. Once saved, a call can be revised or withdrawn but not edited. <button type="button" class="link" id="startOver">Start over</button></p>
+    <p class="note">Copy the message into WhatsApp, and use Save at the top to keep your own file. Once copied or saved, a call can be revised or withdrawn but not edited. <button type="button" class="link" id="startOver">Start over</button></p>
   </main>
-  <script src="data/market-equities.js?v=1.42.2"></script>
-  <script src="data/market-mf.js?v=1.42.2"></script>
-  <script src="data/market-us.js?v=1.42.2"></script>
-  <script src="js/vivid-vault.js?v=1.42.2"></script>
-  <script src="js/kyf-litmus-core.js?v=1.42.2"></script>
-  <script src="js/kyf-litmus-ui.js?v=1.42.2"></script>
-  <script src="js/litmus-advisor-app.js?v=1.42.2"></script>
-  <script src="js/kyf-counter.js?v=1.42.2"></script>
-  <script src="js/kyf-footer.js?v=1.42.2"></script>
+  <script src="data/market-equities.js?v=1.43.0"></script>
+  <script src="data/market-mf.js?v=1.43.0"></script>
+  <script src="data/market-us.js?v=1.43.0"></script>
+  <script src="js/vivid-vault.js?v=1.43.0"></script>
+  <script src="js/kyf-litmus-core.js?v=1.43.0"></script>
+  <script src="js/kyf-litmus-ui.js?v=1.43.0"></script>
+  <script src="js/litmus-advisor-app.js?v=1.43.0"></script>
+  <script src="js/kyf-counter.js?v=1.43.0"></script>
+  <script src="js/kyf-footer.js?v=1.43.0"></script>
 </body>
 </html>

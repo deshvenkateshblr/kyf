@@ -35,6 +35,7 @@
 
   let action = "buy";
   let picked = null;
+  let message = "";   // built ahead of the tap: iPhone only lets a tap copy at once
 
   async function lockAll() {
     const calls = await vault.getSection("calls");
@@ -55,6 +56,7 @@
     const next = { ...a, id: a.id || L.newId("adv"), name };
     delete next.sebiRegNo;
     await vault.setSection("advisor", next);
+    await render();
     return next;
   }
 
@@ -171,12 +173,31 @@
     return form;
   }
 
+  async function copyMessage() {
+    const text = message;
+    const box = $("copyBox");
+    box.hidden = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      UI.toast("Copied. Paste it into WhatsApp.");
+    } catch (e) {
+      box.value = text;
+      box.hidden = false;
+      box.select();
+      UI.toast("Select all the text below and copy it.");
+    }
+    await lockAll();   // sent, so these calls are now fixed
+  }
+
   async function render() {
     const calls = await vault.getSection("calls");
     const updates = await vault.getSection("updates");
     const saved = readSaved();
     $("count").textContent = calls.length === 1 ? "1 call in this file" : `${calls.length} calls in this file`;
     $("fileActions").hidden = !calls.length;
+    const advisor = await vault.getSection("advisor");
+    message = calls.length && advisor.name ? L.toMessage(advisor, calls, updates) : "";
+    $("copyBox").hidden = $("copyBox").hidden || !calls.length;
     $("litmusShare").hidden = !vault.canSendElsewhere();
     const box = $("calls");
     box.replaceChildren();
@@ -207,6 +228,7 @@
     });
     $("callForm").addEventListener("submit", addCall);
     $("advisorName").addEventListener("change", saveAdvisor);
+    $("litmusCopy").addEventListener("click", copyMessage);
     $("litmusShare").addEventListener("click", () => vault.sendElsewhere());
     $("startOver").addEventListener("click", () => UI.startOver("litmus_adv_", vault.nameKey));
     $("date").value = L.today();
