@@ -100,7 +100,3 @@ body.has-kyf-footer {
   text-align: center;
   overflow-wrap: anywhere;
 }
-
-/* The shared vault's name box sits at the top, clear of the iPhone's keyboard and bottom toolbar */
-#vault-name { align-items: flex-start !important; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 12px 12px; box-sizing: border-box; }
-#vault-name form { border-radius: 18px !important; padding-bottom: 20px !important; }

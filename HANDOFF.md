@@ -1,8 +1,11 @@
 # Handoff
 
+## 1.41.2: shared vault 2.4.1
+- The name box position now comes from the shared vault; KYF's own override is gone.
+
 ## 1.41.1: large text on iPhone
 - Home page no longer runs off the side on narrow layouts. The menu scrolls and lists Start over.
-- The name box sits at the top of the screen (KYF styling in `css/kyf-footer.css`; better moved into the shared vault in `common`).
+- The name box sits at the top of the screen (moved into the shared vault in 1.41.2).
 - Left to do: check on the iPhone with large text.
 
 ## 1.41.0: Save and Open on the shared vault (2.4.0)

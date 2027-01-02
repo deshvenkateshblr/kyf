@@ -1,6 +1,6 @@
 /**
  * Vividnova Vault: the shared Save and Open engine for all vividnova.com apps.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Edit this file only in the `common` repo (vault/), never in an app's copy.
  * Rules it follows: DESIGN-STANDARD.md, section 7.
  */
@@ -266,9 +266,11 @@
       return new Promise((resolve) => {
         const box = document.createElement("div");
         box.id = "vault-name";
-        box.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(24,38,32,.45);display:flex;align-items:flex-end;justify-content:center";
+        // At the top, so the iPhone keyboard and bottom toolbar never cover the buttons
+        box.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(24,38,32,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;box-sizing:border-box;padding:12px";
+        box.style.paddingTop = "calc(12px + env(safe-area-inset-top))";
         const pill = "border-radius:999px;padding:12px 22px;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;";
-        box.innerHTML = `<form role="dialog" aria-modal="true" aria-label="Name your file" style="background:#fff;color:#182620;width:100%;max-width:440px;box-sizing:border-box;border-radius:18px 18px 0 0;padding:20px 18px calc(52px + env(safe-area-inset-bottom));font-family:system-ui,sans-serif">
+        box.innerHTML = `<form role="dialog" aria-modal="true" aria-label="Name your file" style="background:#fff;color:#182620;width:100%;max-width:440px;box-sizing:border-box;border-radius:18px;padding:20px 18px;font-family:system-ui,sans-serif">
           <div style="font:400 20px Georgia,serif;margin-bottom:4px">Name your file</div>
           <div style="font-size:13px;color:#5a665e;margin-bottom:12px">For example, whose it is. You can leave it blank.</div>
           <input maxlength="40" autocomplete="off" aria-label="Name" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #d7ddd2;border-radius:10px">
