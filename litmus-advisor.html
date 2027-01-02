@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Make buy and sell calls and send them as a Litmus file.">
+  <meta name="theme-color" content="#1b7164">
+  <title>Litmus for advisors | Know Your Finance (KYF)</title>
+  <link rel="icon" href="css/kyf_logo.png">
+  <link rel="stylesheet" href="css/litmus.css?v=1.42.0">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a href="index.html" aria-label="KYF home"><img src="css/kyf_logo.png" alt="KYF: Know Your Finance"></a>
+      <div class="top-actions">
+        <input type="file" id="litmusOpenInput" accept=".litmus" hidden>
+        <button type="button" class="btn secondary" id="litmusOpen">Open</button>
+        <button type="button" class="btn" id="litmusSave">Save</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Litmus for advisors</h1>
+    <p class="lede">Add your calls, save the file and send it.</p>
+
+    <section class="panel">
+      <label class="field"><span id="advisorNameLabel">Your name</span><input id="advisorName" autocomplete="name" maxlength="80"></label>
+      <label class="field"><span id="advisorRegLabel">SEBI registration number (optional)</span><input id="advisorReg" maxlength="40" autocomplete="off"></label>
+    </section>
+
+    <h2>New call</h2>
+    <form class="panel" id="callForm" autocomplete="off" novalidate>
+      <div class="toggle" role="group" aria-label="Buy or sell">
+        <button type="button" data-action="buy" aria-pressed="true">Buy</button>
+        <button type="button" data-action="sell" aria-pressed="false">Sell</button>
+      </div>
+      <label class="field"><span id="instrumentLabel">Instrument</span><input id="instrument" placeholder="Search India or US"></label>
+      <div id="results"></div>
+      <p class="hint" id="pickedLine" aria-live="polite"></p>
+      <label class="field" id="planField" hidden>Plan<select id="plan"><option value="direct">Direct</option><option value="regular">Regular</option></select></label>
+      <label class="field"><span id="priceLabel">Price</span><input id="price" inputmode="decimal"></label>
+      <label class="field"><span id="dateLabel">Date</span><input id="date" type="date"></label>
+      <details>
+        <summary>Add details</summary>
+        <label class="field"><span id="targetLabel">Target price</span><input id="target" inputmode="decimal"></label>
+        <label class="field"><span id="stopLossLabel">Stop-loss price</span><input id="stopLoss" inputmode="decimal"></label>
+        <label class="field">Time frame<select id="months"><option value="">Not set</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
+        <label class="field"><span id="weightPctLabel">Suggested weight (%)</span><input id="weightPct" inputmode="decimal"></label>
+        <label class="field"><span id="amountLabel">Suggested amount (₹)</span><input id="amount" inputmode="decimal"></label>
+        <label class="field">Note<textarea id="note" rows="3" maxlength="500"></textarea></label>
+      </details>
+      <p class="error" id="formError" role="alert"></p>
+      <button type="submit" class="btn wide">Add call</button>
+    </form>
+
+    <h2 id="count">0 calls in this file</h2>
+    <div class="actions" id="fileActions" hidden>
+      <button type="button" class="btn secondary" id="litmusShare" hidden>Send file</button>
+    </div>
+    <div id="calls"></div>
+    <p class="note">Use Save at the top to keep the call file, then attach it in WhatsApp. Once saved, a call can be revised or withdrawn but not edited. <button type="button" class="link" id="startOver">Start over</button></p>
+  </main>
+  <script src="data/market-equities.js?v=1.42.0"></script>
+  <script src="data/market-mf.js?v=1.42.0"></script>
+  <script src="data/market-us.js?v=1.42.0"></script>
+  <script src="js/vivid-vault.js?v=1.42.0"></script>
+  <script src="js/kyf-litmus-core.js?v=1.42.0"></script>
+  <script src="js/kyf-litmus-ui.js?v=1.42.0"></script>
+  <script src="js/litmus-advisor-app.js?v=1.42.0"></script>
+  <script src="js/kyf-counter.js?v=1.42.0"></script>
+  <script src="js/kyf-footer.js?v=1.42.0"></script>
+</body>
+</html>

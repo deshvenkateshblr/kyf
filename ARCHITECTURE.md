@@ -32,6 +32,9 @@
 
 ---
 
+### Litmus (separate from the plan loop)
+`litmus.html` and `litmus-advisor.html` use `js/kyf-litmus-core.js` (no DOM), `js/kyf-litmus-ui.js` and their own `VividVault` instances. They do not load `kyf-vault.js` or `kyf-nav.js`.
+
 ## 2. Script Load-Order Invariants
 1. `js/vivid-vault.js` MUST load before `js/kyf-vault.js`.
 2. `js/kyf-goals.js` MUST load before `js/kyf-vault.js` (used for v1/v2→v3 goal normalization).

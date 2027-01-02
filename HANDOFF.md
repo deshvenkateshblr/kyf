@@ -1,5 +1,11 @@
 # Handoff
 
+## 1.42.0: Litmus, first round trip
+- New, not linked from the menu yet: `litmus-advisor.html` (make calls, save or send a `.litmus` call file) and `litmus.html` (Add calls, list by advisor, Save and Open your own file).
+- Separate from the rest of KYF: own files (`litmus-calls`, `litmus-book`), own `litmus_` browser keys, its own Start over. KYF's Start over leaves it alone.
+- A saved call can be revised or withdrawn, not edited. On iPhone Safari a call is treated as saved even if the download prompt is declined.
+- Left to do: test on iPhone (save, send on WhatsApp, Save to Files, Add calls; Safari and home screen app). Then committing units, dashboard and benchmarks. Plan is in the claude.ai project.
+
 ## 1.41.2: shared vault 2.4.1
 - The name box position now comes from the shared vault; KYF's own override is gone.
 

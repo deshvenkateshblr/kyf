@@ -1,0 +1,86 @@
+// Litmus round trip on an iPhone-sized screen: advisor saves a call file, investor adds it, saves and reopens.
+import { createRequire } from "module";
+import http from "http"; import fs from "fs"; import path from "path";
+const require = createRequire("/opt/npm-tools/node_modules/");
+const { chromium } = require("playwright");
+const root = path.resolve(new URL("..", import.meta.url).pathname);
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
+const srv = http.createServer((q, r) => {
+  const p = path.join(root, decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html"));
+  if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": mime[path.extname(p)] || "application/octet-stream" }); r.end(fs.readFileSync(p));
+}).listen(0);
+const base = `http://127.0.0.1:${srv.address().port}`;
+let pass = 0, fail = 0;
+const ok = (c, m) => { c ? pass++ : (fail++, console.log("FAIL", m)); };
+const b = await chromium.launch();
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const errors = [];
+async function phone(url) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: IPHONE, isMobile: true, hasTouch: true, acceptDownloads: true });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("dialog", (d) => d.accept());
+  await page.goto(`${base}/${url}`);
+  return page;
+}
+const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+async function save(page) {
+  const wait = page.waitForEvent("download");
+  await page.click("#litmusSave");
+  const box = page.locator("#vault-name button[type=submit]"); // asked only the first time
+  if (await box.isVisible()) await box.click();
+  const d = await wait;
+  return { name: d.suggestedFilename(), path: await d.path() };
+}
+const asFile = (f) => ({ name: f.name, mimeType: "application/octet-stream", buffer: fs.readFileSync(f.path) });
+
+const cfp = await phone("litmus-advisor.html");
+await cfp.fill("#advisorName", "Asha Planner");
+async function addCall(query, action = "buy") {
+  await cfp.click(`[data-action=${action}]`);
+  await cfp.fill("#instrument", query);
+  await cfp.locator("#results .result").first().click();
+  await cfp.click("#callForm button[type=submit]");
+  await cfp.waitForTimeout(100);
+}
+for (const q of ["INFY", "AAPL", "parag parikh flexi", "RELIANCE"]) await addCall(q);
+await addCall("TCS", "sell");
+ok(await cfp.locator("#calls .call").count() === 5, "five calls added");
+ok(await fits(cfp), "advisor page does not scroll sideways");
+if (process.env.SHOTS) await cfp.screenshot({ path: `${process.env.SHOTS}/advisor.png`, fullPage: true });
+ok(await cfp.getByRole("button", { name: "Delete" }).count() === 5, "unsaved calls can be deleted");
+const callFile = await save(cfp);
+ok(callFile.name.endsWith(".litmus"), "call file has .litmus: " + callFile.name);
+await cfp.waitForTimeout(200);
+ok(await cfp.getByRole("button", { name: "Delete" }).count() === 0, "saved calls are fixed");
+await cfp.getByRole("button", { name: "Withdraw" }).first().click();
+await cfp.waitForTimeout(100);
+const changed = await save(cfp).catch(() => null);
+ok(!!changed, "file with a withdrawal saves");
+
+const me = await phone("litmus.html");
+await me.setInputFiles("#callFileInput", asFile(callFile));
+await me.waitForTimeout(200);
+ok(await me.locator("#calls .call").count() === 5, "investor sees five calls");
+ok((await me.textContent("#status")).includes("new source"), "new advisor flagged");
+await me.setInputFiles("#callFileInput", asFile(callFile));
+await me.waitForTimeout(200);
+ok(await me.locator("#calls .call").count() === 5 && (await me.textContent("#status")).includes("Nothing new"), "same file adds nothing");
+ok(await fits(me), "investor page does not scroll sideways");
+if (process.env.SHOTS) await me.screenshot({ path: `${process.env.SHOTS}/investor.png`, fullPage: true });
+const mine = await save(me);
+const other = await phone("litmus.html");
+await other.setInputFiles("#litmusOpenInput", asFile(mine));
+await other.waitForTimeout(300);
+ok(await other.locator("#calls .call").count() === 5, "own file reopens");
+await other.setInputFiles("#callFileInput", asFile(mine));
+await other.waitForTimeout(200);
+ok((await other.textContent("#status")).includes("Use Open"), "own file refused by Add calls");
+await me.setInputFiles("#callFileInput", { name: "x.kyf", mimeType: "application/json", buffer: Buffer.from('{"fileType":"kyf-vault","data":{}}') });
+await me.waitForTimeout(200);
+ok((await me.textContent("#status")).includes("not a Litmus call file"), "KYF file refused");
+ok(errors.length === 0, "no page errors: " + errors.join("; "));
+await b.close(); srv.close();
+console.log(`litmus e2e: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

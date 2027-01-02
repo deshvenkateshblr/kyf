@@ -1,0 +1,153 @@
+/**
+ * Litmus core (`js/kyf-litmus-core.js`): call records, file checks, merging and instrument search.
+ * No DOM and no storage, so it can be unit tested.
+ */
+(function (global) {
+  "use strict";
+
+  const CALLS = "litmus-calls";   // written by an advisor
+  const BOOK = "litmus-book";     // the investor's own file
+
+  const text = (v, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const positive = (v) => (v !== null && v !== "" && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
+  const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+  const list = (v) => (Array.isArray(v) ? v : []);
+
+  function newId(prefix) {
+    const bytes = new Uint8Array(8);
+    global.crypto.getRandomValues(bytes);
+    return prefix + "_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function today(now = new Date()) {
+    const two = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  }
+
+  // Each cleaner keeps fields it does not know, and returns null for a record that cannot be used
+  function cleanAdvisor(a) {
+    if (!a || !text(a.id) || !text(a.name)) return null;
+    return { ...a, id: text(a.id), name: text(a.name, 80), sebiRegNo: text(a.sebiRegNo, 40) };
+  }
+
+  function cleanCall(c) {
+    const i = c && c.instrument;
+    if (!c || !text(c.id) || !i || !text(i.name) || !isDate(c.date)) return null;
+    if (c.action !== "buy" && c.action !== "sell") return null;
+    if (positive(c.price) === null) return null;
+    const market = i.market === "US" ? "US" : "IN";
+    return {
+      ...c,
+      id: text(c.id),
+      instrument: {
+        ...i, market, kind: i.kind === "fund" ? "fund" : "stock",
+        code: text(String(i.code ?? ""), 40), isin: text(i.isin, 20), name: text(i.name),
+        plan: i.plan === "regular" || i.plan === "direct" ? i.plan : null, cap: text(i.cap, 10)
+      },
+      price: positive(c.price), currency: market === "US" ? "USD" : "INR",
+      target: positive(c.target), stopLoss: positive(c.stopLoss), months: positive(c.months),
+      weightPct: positive(c.weightPct), amount: positive(c.amount), note: text(c.note, 500)
+    };
+  }
+
+  function cleanUpdate(u) {
+    if (!u || !text(u.id) || !text(u.callId) || (u.type !== "revise" && u.type !== "withdraw")) return null;
+    const changes = {};
+    for (const key of ["target", "stopLoss", "months"]) {
+      const v = positive(u.changes && u.changes[key]);
+      if (v !== null) changes[key] = v;
+    }
+    return { ...u, id: text(u.id), callId: text(u.callId), changes };
+  }
+
+  const cleanAll = (items, cleaner) => list(items).map(cleaner).filter(Boolean);
+
+  function checkType(parsed, wanted, message) {
+    if (!parsed || parsed.fileType !== wanted || !parsed.data) {
+      if (parsed && parsed.fileType === CALLS) throw new Error("This is an advisor's call file. Use Add calls to bring it in.");
+      if (parsed && parsed.fileType === BOOK) throw new Error("This is a saved Litmus file. Use Open to load it.");
+      throw new Error(message);
+    }
+  }
+
+  function readCallFile(parsed) {
+    checkType(parsed, CALLS, "This is not a Litmus call file, so nothing was changed.");
+    const advisor = cleanAdvisor(parsed.data.advisor);
+    const calls = cleanAll(parsed.data.calls, cleanCall);
+    if (!advisor || !calls.length) throw new Error("This call file has no calls that can be read.");
+    return { ...parsed, data: { advisor, calls, updates: cleanAll(parsed.data.updates, cleanUpdate) } };
+  }
+
+  function readBookFile(parsed) {
+    checkType(parsed, BOOK, "This is not a Litmus file, so nothing was changed.");
+    const d = parsed.data;
+    return {
+      ...parsed,
+      data: {
+        advisors: cleanAll(d.advisors, cleanAdvisor),
+        calls: cleanAll(d.calls, cleanCall),
+        updates: cleanAll(d.updates, cleanUpdate)
+      }
+    };
+  }
+
+  /** Add a call file to the investor's book. What is already there is never replaced. */
+  function mergeCallFile(book, file) {
+    const { advisor, calls, updates } = readCallFile(file).data;
+    const merge = (have, incoming) => {
+      const ids = new Set(list(have).map((x) => x.id));
+      const fresh = incoming.filter((x) => !ids.has(x.id) && ids.add(x.id));
+      return { all: list(have).concat(fresh), added: fresh.length };
+    };
+    const a = merge(book.advisors, [advisor]);
+    const c = merge(book.calls, calls.map((call) => ({ ...call, advisorId: advisor.id })));
+    const u = merge(book.updates, updates);
+    return {
+      book: { advisors: a.all, calls: c.all, updates: u.all },
+      addedCalls: c.added, addedUpdates: u.added, newAdvisor: a.added > 0, advisor
+    };
+  }
+
+  /** A call with its later revisions and withdrawal applied. The original is not changed. */
+  function currentView(call, updates) {
+    const view = { ...call, revised: false, withdrawn: false };
+    for (const u of list(updates)) {
+      if (u.callId !== call.id) continue;
+      if (u.type === "withdraw") view.withdrawn = true;
+      else { Object.assign(view, u.changes); view.revised = true; }
+    }
+    return view;
+  }
+
+  /** Instruments from the market data files that match what was typed. */
+  function search(query, data, limit = 8) {
+    const q = text(query).toLowerCase().replace(/\s+/g, " ");
+    if (q.length < 2) return [];
+    const words = q.split(" ");
+    const found = [];
+    const consider = (code, name, build) => {
+      const c = String(code).toLowerCase(), n = String(name).toLowerCase();
+      let score = 0;
+      if (c === q) score = 100;
+      else if (n.startsWith(q)) score = 80;
+      else if (c.startsWith(q)) score = 60;
+      else if (words.every((w) => n.includes(w))) score = 40;
+      if (score) found.push({ score: score - n.length / 1000, item: build() });
+    };
+    for (const s of list(data.equities && data.equities.stocks)) {
+      consider(s[0], s[1], () => ({ market: "IN", kind: "stock", code: s[0], name: s[1], isin: s[8] || "", plan: null, price: s[2] }));
+    }
+    for (const f of list(data.mf && data.mf.schemes)) {
+      consider(f[0], f[1], () => ({ market: "IN", kind: "fund", code: String(f[0]), name: f[1], isin: f[9] || "", plan: "direct", price: f[3], regularPrice: f[4] }));
+    }
+    for (const u of list(data.us && data.us.instruments)) {
+      consider(u[0], u[1], () => ({ market: "US", kind: u[3] === "EQUITY" ? "stock" : "fund", code: u[0], name: u[1], isin: "", plan: null, price: u[2] }));
+    }
+    return found.sort((a, b) => b.score - a.score).slice(0, limit).map((f) => f.item);
+  }
+
+  global.KYF_LITMUS = {
+    CALLS, BOOK, newId, today, positive, cleanAdvisor, cleanCall, cleanUpdate,
+    readCallFile, readBookFile, mergeCallFile, currentView, search
+  };
+})(typeof window !== "undefined" ? window : globalThis);

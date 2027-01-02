@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Test an advisor's buy and sell calls before you use real money.">
+  <meta name="theme-color" content="#1b7164">
+  <title>Litmus | Know Your Finance (KYF)</title>
+  <link rel="icon" href="css/kyf_logo.png">
+  <link rel="stylesheet" href="css/litmus.css?v=1.42.0">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a href="index.html" aria-label="KYF home"><img src="css/kyf_logo.png" alt="KYF: Know Your Finance"></a>
+      <div class="top-actions">
+        <input type="file" id="litmusOpenInput" accept=".litmus" hidden>
+        <button type="button" class="btn secondary" id="litmusOpen">Open</button>
+        <button type="button" class="btn" id="litmusSave">Save</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Litmus</h1>
+    <p class="lede">Test it before you trust it.</p>
+    <button type="button" class="btn wide" id="addCalls">Add calls from a file</button>
+    <input type="file" id="callFileInput" hidden>
+    <p class="status" id="status" role="status"></p>
+    <p class="panel" id="empty">No calls yet. Save the file your advisor sent to your phone, then tap Add calls.</p>
+    <div id="calls"></div>
+    <p class="note">Your calls stay in this browser. Use Save to keep your own copy. Litmus records and compares; it does not give advice. <button type="button" class="link" id="startOver">Start over</button></p>
+  </main>
+  <script src="js/vivid-vault.js?v=1.42.0"></script>
+  <script src="js/kyf-litmus-core.js?v=1.42.0"></script>
+  <script src="js/kyf-litmus-ui.js?v=1.42.0"></script>
+  <script src="js/litmus-app.js?v=1.42.0"></script>
+  <script src="js/kyf-counter.js?v=1.42.0"></script>
+  <script src="js/kyf-footer.js?v=1.42.0"></script>
+</body>
+</html>
